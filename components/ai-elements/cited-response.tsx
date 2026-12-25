@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Response } from "./response";
+import Image from "next/image";
 
 export interface Citation {
   index: number;
@@ -44,21 +46,24 @@ export function CitedResponse({
             const domain =
               citation.domain || new URL(citation.url).hostname.replace("www.", "");
             return (
-              <a
+              <Link
                 key={i}
                 href={citation.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={citation.title || citation.url}
-                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded text-[10px] font-semibold text-primary transition-colors"
+                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded px-1.5 py-0.5 text-[10px]"
               >
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`}
                   alt=""
+                  width={12}
+                  height={12}
                   className="size-3 rounded-sm"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
-              </a>
+                {idx}
+              </Link>
             );
           }
           // No matching citation, or unsafe URL — render as plain text
