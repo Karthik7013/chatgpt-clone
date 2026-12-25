@@ -50,7 +50,7 @@ export function CitedResponse({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={citation.title || citation.url}
-                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/20"
+                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded text-[10px] font-semibold text-primary transition-colors"
               >
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`}
@@ -58,7 +58,6 @@ export function CitedResponse({
                   className="size-3 rounded-sm"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
-                {idx}
               </a>
             );
           }
