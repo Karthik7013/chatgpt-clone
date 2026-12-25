@@ -1,16 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { MessageCirclePlus } from "lucide-react";
+import { MessageCirclePlus, Trash2 } from "lucide-react";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { renameTitle } from "@/lib/chat-store";
+import { cn } from "@/lib/utils";
 
-/**
- * The bar above the conversation: sidebar toggle, the chat's title, and the
- * options menu. The title becomes an input while renaming; that draft is local
- * state because nothing else needs to see it until it is committed.
- */
 export function ChatHeader({
   title,
   onRename,
@@ -39,6 +35,15 @@ export function ChatHeader({
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background px-4">
       <SidebarTrigger />
+      <span
+        onClick={startRenaming}
+        className={cn(
+          "truncate text-sm font-medium cursor-pointer select-none hover:text-foreground",
+          isRenaming ? "hidden" : undefined,
+        )}
+      >
+        {title}
+      </span>
       {isRenaming ? (
         <input
           autoFocus
@@ -52,11 +57,7 @@ export function ChatHeader({
           aria-label="Rename chat"
           className="min-w-0 flex-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-sm text-foreground focus:outline-none"
         />
-      ) : (
-        <span className="truncate text-sm font-medium text-muted-foreground">
-          {title}
-        </span>
-      )}
+      ) : null}
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {onNewChat ? (
@@ -69,6 +70,14 @@ export function ChatHeader({
             <MessageCirclePlus className="size-4" />
           </button>
         ) : null}
+        <button
+          type="button"
+          aria-label="Delete chat"
+          onClick={onDelete}
+          className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+        >
+          <Trash2 className="size-4" />
+        </button>
       </div>
     </header>
   );

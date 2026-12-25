@@ -80,16 +80,38 @@ export async function loadMessages(id: string): Promise<UIMessage[]> {
   return doc?.messages ?? [];
 }
 
+/** Runs `fn` up to `attempts` times with exponential backoff on failure. */
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  { attempts = 3, baseMs = 200 }: { attempts?: number; baseMs?: number } = {},
+): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (i === attempts - 1) break;
+      await new Promise((resolve) =>
+        setTimeout(resolve, baseMs * 2 ** i),
+      );
+    }
+  }
+  throw lastErr;
+}
+
 export async function saveMessages(
   id: string,
   messages: UIMessage[],
 ): Promise<void> {
   const db = await getDb();
-  await db
-    .collection<MessageDoc>("messages")
-    .updateOne(
-      { _id: id },
-      { $set: { messages, updatedAt: Date.now() } },
-      { upsert: true },
-    );
+  await withRetry(async () => {
+    await db
+      .collection<MessageDoc>("messages")
+      .updateOne(
+        { _id: id },
+        { $set: { messages, updatedAt: Date.now() } },
+        { upsert: true },
+      );
+  });
 }
