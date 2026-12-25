@@ -69,6 +69,9 @@ export function ChatSidebar({
 }) {
   const { isMobile, open, setOpenMobile, toggleSidebar } = useSidebar();
 
+  const pinnedChats = chats.filter((chat) => pinnedIds.has(chat.id));
+  const recentChats = chats.filter((chat) => !pinnedIds.has(chat.id));
+
   function closeOnMobile() {
     if (isMobile) setOpenMobile(false);
   }
@@ -134,19 +137,50 @@ export function ChatSidebar({
                 No conversations yet.
               </p>
             ) : (
-              chats.map((chat) => (
-                <ChatListItem
-                  key={chat.id}
-                  chat={chat}
-                  active={chat.id === activeChatId}
-                  pinned={pinnedIds.has(chat.id)}
-                  onSelect={() => handleSelect(chat.id)}
-                  onRename={(title) => onRename(chat.id, title)}
-                  onDelete={() => onDelete(chat.id)}
-                  onPin={() => onPin(chat.id)}
-                  onExport={() => onExport(chat.id, chat.title)}
-                />
-              ))
+              <>
+                {pinnedChats.length > 0 ? (
+                  <>
+                    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                      Pinned
+                    </p>
+                    {pinnedChats.map((chat) => (
+                      <ChatListItem
+                        key={chat.id}
+                        chat={chat}
+                        active={chat.id === activeChatId}
+                        pinned
+                        onSelect={() => handleSelect(chat.id)}
+                        onRename={(title) => onRename(chat.id, title)}
+                        onDelete={() => onDelete(chat.id)}
+                        onPin={() => onPin(chat.id)}
+                        onExport={() => onExport(chat.id, chat.title)}
+                      />
+                    ))}
+                  </>
+                ) : null}
+                {recentChats.length > 0 ? (
+                  <>
+                    {pinnedChats.length > 0 ? (
+                      <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                        Recents
+                      </p>
+                    ) : null}
+                    {recentChats.map((chat) => (
+                      <ChatListItem
+                        key={chat.id}
+                        chat={chat}
+                        active={chat.id === activeChatId}
+                        pinned={false}
+                        onSelect={() => handleSelect(chat.id)}
+                        onRename={(title) => onRename(chat.id, title)}
+                        onDelete={() => onDelete(chat.id)}
+                        onPin={() => onPin(chat.id)}
+                        onExport={() => onExport(chat.id, chat.title)}
+                      />
+                    ))}
+                  </>
+                ) : null}
+              </>
             )}
           </SidebarMenu>
         </SidebarContent>
