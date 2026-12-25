@@ -3,14 +3,14 @@ import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gemini Chat",
+  title: "Open Chat",
   description:
     "AI-powered chat interface built with Next.js, shadcn/ui, AI Elements, and the Vercel AI SDK.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Gemini Chat",
+    title: "Open Chat",
   },
   formatDetection: {
     telephone: false,

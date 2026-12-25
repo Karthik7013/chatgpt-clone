@@ -7,6 +7,7 @@ import { ChatHeader } from "@/components/chat/chat-header";
 import { ChatWindow } from "@/components/chat/window";
 import { ErrorBanner } from "@/components/chat/error-banner";
 import { useChats } from "@/components/chat/use-chats";
+import { chatPath } from "@/lib/chat-url";
 import {
   SidebarInset,
   SidebarProvider,
@@ -29,6 +30,9 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
     selectChat,
     renameChatById,
     deleteChatById,
+    exportChatById,
+    pinnedIds,
+    togglePin,
     nameFromFirstMessage,
   } = useChats(initialChatId);
 
@@ -43,10 +47,13 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
       <ChatSidebar
         chats={chats}
         activeChatId={activeChatId}
+        pinnedIds={pinnedIds}
         onSelect={selectChat}
         onNewChat={() => void newChat()}
         onRename={(id, title) => void renameChatById(id, title)}
         onDelete={(id) => void deleteChatById(id)}
+        onPin={(id) => void togglePin(id)}
+        onExport={(id, title) => void exportChatById(id, title)}
       />
 
       <SidebarInset className="md:p-3 bg-sidebar">
@@ -54,13 +61,14 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
           <div className="flex flex-1 flex-col overflow-hidden">
             <ChatHeader
               title={activeTitle}
+              pinned={pinnedIds.has(activeChatId)}
               onRename={(title) => void renameChatById(activeChatId, title)}
-              onDelete={() => {
-                if (window.confirm(`Delete "${activeTitle}"?`)) {
-                  void deleteChatById(activeChatId);
-                }
-              }}
-              onNewChat={() => void newChat()}
+              onDelete={() => void deleteChatById(activeChatId)}
+              onPin={() => void togglePin(activeChatId)}
+              onExport={() => void exportChatById(activeChatId, activeTitle)}
+              onShare={() =>
+                `${window.location.origin}${chatPath(activeChatId)}`
+              }
             />
 
             {storageError ? (

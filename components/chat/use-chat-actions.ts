@@ -110,6 +110,57 @@ export function useChatActions({
     }
   }
 
+  function sanitizeFileName(title: string) {
+    return title.replace(/[\\/:*?"<>|]+/g, "").trim() || "chat";
+  }
+
+function messagesToMarkdown(title: string, messages: UIMessage[]) {
+  const lines: string[] = [`# ${title}`, "", `Exported ${new Date().toISOString()}`, ""];
+  for (const message of messages) {
+    const role =
+      message.role === "user"
+        ? "User"
+        : message.role === "assistant"
+          ? "Assistant"
+          : message.role;
+    lines.push(`## ${role}`, "");
+    for (const part of message.parts) {
+      if (part.type === "text") {
+        lines.push(part.text, "");
+      } else if (part.type === "reasoning") {
+        lines.push(
+          part.text
+            .split("\n")
+            .map((line) => `> ${line}`)
+            .join("\n"),
+          "",
+        );
+      }
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+  async function exportChatById(id: string, title: string) {
+    try {
+      const messages = await loadMessages(id);
+      const content = messagesToMarkdown(title, messages);
+      const blob = new Blob([content], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${sanitizeFileName(title)}.md`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Failed to export chat:", err);
+      setStorageError(CHAT_ERROR.export);
+    }
+  }
+
   /** Names the chat after its first user message, so the sidebar is readable. */
   async function nameFromFirstMessage(id: string, message: UIMessage) {
     try {
@@ -131,6 +182,7 @@ export function useChatActions({
     selectChat,
     renameChatById,
     deleteChatById,
+    exportChatById,
     nameFromFirstMessage,
   };
 }

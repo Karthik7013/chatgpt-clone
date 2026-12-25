@@ -1,6 +1,6 @@
 {
-  "name": "Gemini Chat",
-  "short_name": "Gemini Chat",
+  "name": "Open Chat",
+  "short_name": "Open Chat",
   "description": "AI-powered chat interface",
   "start_url": "/",
   "display": "standalone",

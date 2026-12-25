@@ -5,5 +5,6 @@ export const CHAT_ERROR = {
   create: "Could not create a new chat.",
   rename: "Could not rename the chat.",
   remove: "Could not delete the chat.",
+  export: "Could not export the chat.",
   renameFromMessage: "Could not update the chat.",
 } as const;

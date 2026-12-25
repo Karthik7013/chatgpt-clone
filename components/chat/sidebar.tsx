@@ -2,19 +2,32 @@
 
 import * as React from "react";
 import {
+  Download,
   MessageSquareIcon,
   MoreHorizontalIcon,
   PanelLeftCloseIcon,
   PencilIcon,
+  Pin,
+  PinOff,
   PlusIcon,
+  Share2,
   SparklesIcon,
   Trash2Icon,
 } from "lucide-react";
 
 import type { ChatSummary } from "@/lib/chat-store";
 import { renameTitle } from "@/lib/chat-store";
+import { chatPath } from "@/lib/chat-url";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,17 +49,23 @@ import {
 export function ChatSidebar({
   chats,
   activeChatId,
+  pinnedIds,
   onSelect,
   onNewChat,
   onRename,
   onDelete,
+  onPin,
+  onExport,
 }: {
   chats: ChatSummary[];
   activeChatId: string;
+  pinnedIds: ReadonlySet<string>;
   onSelect: (id: string) => void;
   onNewChat: () => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  onPin: (id: string) => void;
+  onExport: (id: string, title: string) => void;
 }) {
   const { isMobile, open, setOpenMobile, toggleSidebar } = useSidebar();
 
@@ -73,7 +92,7 @@ export function ChatSidebar({
               <SparklesIcon className="size-4 text-primary" />
             </span>
             <span className="text-sm font-semibold tracking-tight text-sidebar-foreground">
-              Gemini Chat
+              Open Chat
             </span>
             <button
               type="button"
@@ -94,7 +113,7 @@ export function ChatSidebar({
               aria-label="Expand sidebar"
               className="flex size-7 items-center justify-center rounded-lg bg-primary/10 transition-colors hover:bg-primary/20"
             >
-              <SparklesIcon className="size-4 text-primary" />
+              <SparklesIcon className="size-4" />
             </button>
           </div>
         )}
@@ -120,9 +139,12 @@ export function ChatSidebar({
                   key={chat.id}
                   chat={chat}
                   active={chat.id === activeChatId}
+                  pinned={pinnedIds.has(chat.id)}
                   onSelect={() => handleSelect(chat.id)}
                   onRename={(title) => onRename(chat.id, title)}
                   onDelete={() => onDelete(chat.id)}
+                  onPin={() => onPin(chat.id)}
+                  onExport={() => onExport(chat.id, chat.title)}
                 />
               ))
             )}
@@ -150,45 +172,53 @@ export function ChatSidebar({
 function ChatListItem({
   chat,
   active,
+  pinned,
   onSelect,
   onRename,
   onDelete,
+  onPin,
+  onExport,
 }: {
   chat: ChatSummary;
   active: boolean;
+  pinned: boolean;
   onSelect: () => void;
   onRename: (title: string) => void;
   onDelete: () => void;
+  onPin: () => void;
+  onExport: () => void;
 }) {
-  const [editing, setEditing] = React.useState(false);
+  const [renameOpen, setRenameOpen] = React.useState(false);
   const [draft, setDraft] = React.useState(chat.title);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [shareOpen, setShareOpen] = React.useState(false);
+  const [shareUrl, setShareUrl] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
 
-  function commitRename() {
-    setEditing(false);
-    const next = renameTitle(draft, chat.title);
-    if (next) onRename(next);
-    else setDraft(chat.title);
+  function openRename() {
+    setDraft(chat.title);
+    setRenameOpen(true);
   }
 
-  if (editing) {
-    return (
-      <SidebarMenuItem>
-        <input
-          autoFocus
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commitRename}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commitRename();
-            if (e.key === "Escape") {
-              setDraft(chat.title);
-              setEditing(false);
-            }
-          }}
-          className="w-full rounded-lg border border-border bg-surface-2 px-2.5 py-2 text-sm text-foreground focus:outline-none"
-        />
-      </SidebarMenuItem>
-    );
+  function commitRename() {
+    const next = renameTitle(draft, chat.title);
+    if (next) onRename(next);
+    setRenameOpen(false);
+  }
+
+  function openShare() {
+    setShareUrl(`${window.location.origin}${chatPath(chat.id)}`);
+    setCopied(false);
+    setShareOpen(true);
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   }
 
   return (
@@ -196,6 +226,7 @@ function ChatListItem({
       <SidebarMenuButton isActive={active} onClick={onSelect} title={chat.title} className="pr-8">
         <MessageSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate">{chat.title}</span>
+        {pinned ? <Pin className="size-3 shrink-0 text-primary" /> : null}
       </SidebarMenuButton>
 
       <DropdownMenu>
@@ -210,14 +241,123 @@ function ChatListItem({
           </SidebarMenuAction>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuItem onSelect={() => setEditing(true)}>
-            <PencilIcon className="size-3.5" /> Rename
+          <DropdownMenuItem onSelect={onPin}>
+            {pinned ? (
+              <PinOff className="size-3.5" />
+            ) : (
+              <Pin className="size-3.5" />
+            )}
+            {pinned ? "Unpin chat" : "Pin chat"}
           </DropdownMenuItem>
-          <DropdownMenuItem destructive onSelect={onDelete}>
-            <Trash2Icon className="size-3.5" /> Delete
+          <DropdownMenuItem onSelect={onExport}>
+            <Download className="size-3.5" />
+            Export chat
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={openRename}>
+            <PencilIcon className="size-3.5" />
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={openShare}>
+            <Share2 className="size-3.5" />
+            Share
+          </DropdownMenuItem>
+          <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}>
+            <Trash2Icon className="size-3.5" />
+            Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <Dialog
+        open={renameOpen}
+        onOpenChange={(open) => {
+          if (!open) setDraft(chat.title);
+          setRenameOpen(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Rename chat</DialogTitle>
+            <DialogDescription>
+              Give this conversation a new name.
+            </DialogDescription>
+          </DialogHeader>
+          <input
+            autoFocus
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") commitRename();
+              if (event.key === "Escape") setRenameOpen(false);
+            }}
+            aria-label="Chat title"
+            className="w-full rounded-md border border-border bg-surface-2 px-2.5 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDraft(chat.title);
+                setRenameOpen(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={commitRename}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete chat?</DialogTitle>
+            <DialogDescription>
+              Delete &quot;{chat.title}&quot;? This will remove the conversation
+              and its messages.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setDeleteOpen(false);
+                onDelete();
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Share chat</DialogTitle>
+            <DialogDescription>
+              Copy this link to share the conversation.
+            </DialogDescription>
+          </DialogHeader>
+          <input
+            readOnly
+            value={shareUrl}
+            aria-label="Chat share link"
+            className="w-full rounded-md border border-border bg-surface-2 px-2.5 py-2 text-sm text-foreground focus:outline-none"
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShareOpen(false)}>
+              Close
+            </Button>
+            <Button onClick={copyLink}>
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarMenuItem>
   );
 }

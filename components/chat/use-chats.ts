@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 import { useChatList } from "@/components/chat/use-chat-list";
 import { useChatNavigation } from "@/components/chat/use-chat-navigation";
 import { useChatActions } from "@/components/chat/use-chat-actions";
@@ -38,6 +40,7 @@ export function useChats(initialChatId?: string) {
     selectChat,
     renameChatById,
     deleteChatById,
+    exportChatById,
     nameFromFirstMessage,
   } = useChatActions({
     chats,
@@ -46,6 +49,19 @@ export function useChats(initialChatId?: string) {
     setActiveChatId,
     setStorageError,
   });
+
+  const [pinnedIds, setPinnedIds] = React.useState<ReadonlySet<string>>(
+    new Set(),
+  );
+
+  function togglePin(id: string) {
+    setPinnedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   return {
     chats,
@@ -58,6 +74,9 @@ export function useChats(initialChatId?: string) {
     selectChat,
     renameChatById,
     deleteChatById,
+    exportChatById,
+    pinnedIds,
+    togglePin,
     nameFromFirstMessage,
   };
 }
