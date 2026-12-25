@@ -56,7 +56,7 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
         onExport={(id, title) => void exportChatById(id, title)}
       />
 
-      <SidebarInset className="md:p-3 bg-sidebar">
+      <SidebarInset className="md:p-3 bg-sidebar md:pl-0">
         <div className="flex h-full flex-1 flex-row overflow-hidden bg-background md:rounded-md">
           <div className="flex flex-1 flex-col overflow-hidden">
             <ChatHeader

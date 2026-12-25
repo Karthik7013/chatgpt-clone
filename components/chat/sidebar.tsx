@@ -131,7 +131,7 @@ export function ChatSidebar({
             <PlusIcon className="size-4 shrink-0" />
             <span className="truncate">New chat</span>
           </Button>
-          <SidebarMenu>
+          <SidebarMenu className="mt-4">
             {chats.length === 0 ? (
               <p className="px-2 py-4 text-xs text-muted-foreground">
                 No conversations yet.
@@ -160,11 +160,9 @@ export function ChatSidebar({
                 ) : null}
                 {recentChats.length > 0 ? (
                   <>
-                    {pinnedChats.length > 0 ? (
-                      <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                        Recents
-                      </p>
-                    ) : null}
+                    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                      Recents
+                    </p>
                     {recentChats.map((chat) => (
                       <ChatListItem
                         key={chat.id}
