@@ -6,6 +6,7 @@ import {
   extractTextFromHtml,
   fetchPageContent,
 } from "@/lib/tools/html-to-text";
+import { runCodeTool } from "@/lib/tools/run-code";
 
 /**
  * Server-only unified tool registry: metadata, AI SDK implementations, and
@@ -186,6 +187,7 @@ const TOOLS: { name: string; label: string; tool: ToolSet[string] }[] = [
   { name: "get-time", label: "Time", tool: getTimeTool },
   { name: "web-search", label: "Search", tool: webSearchTool },
   { name: "web-fetch", label: "Fetch", tool: webFetchTool },
+  { name: "run-code", label: "Run Code", tool: runCodeTool },
 ];
 
 /** Tools offered to the model, keyed by the name the model sees. */

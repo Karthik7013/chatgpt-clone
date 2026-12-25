@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { RunCodeCard } from "@/components/tool-cards/run-code-card";
 import { TimeCard } from "@/components/tool-cards/time-card";
 import { WebFetchCard } from "@/components/tool-cards/web-fetch-card";
 import type { ToolCardProps } from "@/components/tool-cards/types";
@@ -12,6 +13,7 @@ import type { ToolCardProps } from "@/components/tool-cards/types";
 export const TOOL_CARDS: Record<string, ComponentType<ToolCardProps>> = {
   "get-time": TimeCard,
   "web-fetch": WebFetchCard,
+  "run-code": RunCodeCard,
 };
 
 export function toolCardFor(name: string): ComponentType<ToolCardProps> | undefined {

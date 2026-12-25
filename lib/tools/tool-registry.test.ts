@@ -13,5 +13,6 @@ describe("tool-registry", () => {
     expect(names.has("get-time")).toBe(true);
     expect(names.has("web-search")).toBe(true);
     expect(names.has("web-fetch")).toBe(true);
+    expect(names.has("run-code")).toBe(true);
   });
 });

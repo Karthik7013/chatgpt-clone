@@ -10,6 +10,7 @@ import {
   ToolOutput,
   type ToolState,
 } from "@/components/ai-elements/tool";
+import { RunCodeCard } from "@/components/tool-cards/run-code-card";
 import { TimeCard } from "@/components/tool-cards/time-card";
 import { WebFetchCard } from "@/components/tool-cards/web-fetch-card";
 import type { ToolCardProps } from "@/components/tool-cards/types";
@@ -28,6 +29,7 @@ export type ToolPartLike = {
 const TOOL_CARDS: Record<string, ComponentType<ToolCardProps>> = {
   "get-time": TimeCard,
   "web-fetch": WebFetchCard,
+  "run-code": RunCodeCard,
 };
 
 export function ToolPart({

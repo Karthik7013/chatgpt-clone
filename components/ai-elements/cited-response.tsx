@@ -52,14 +52,14 @@ export function CitedResponse({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={citation.title || citation.url}
-                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded px-1.5 py-0.5 text-[10px]"
+                className="inline-flex items-center gap-0.5 align-middle mx-0.5 rounded-full px-1.5 py-0.5 text-[10px]"
               >
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`}
                   alt=""
                   width={12}
                   height={12}
-                  className="size-3 rounded-sm"
+                  className="size-3 rounded-full"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
                 {idx}
