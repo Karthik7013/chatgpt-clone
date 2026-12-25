@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement } from "react";
+import type { ComponentType } from "react";
 
 import {
   Tool,
@@ -10,8 +10,10 @@ import {
   ToolOutput,
   type ToolState,
 } from "@/components/ai-elements/tool";
+import { TimeCard } from "@/components/tool-cards/time-card";
+import { WebFetchCard } from "@/components/tool-cards/web-fetch-card";
+import type { ToolCardProps } from "@/components/tool-cards/types";
 import { baseToolName, partToolName } from "@/lib/tool-names";
-import { toolCardFor } from "@/components/tool-cards/registry";
 
 /** A tool result, as it reaches the UI. `input`/`output` are tool-specific. */
 export type ToolPartLike = {
@@ -21,6 +23,11 @@ export type ToolPartLike = {
   input?: unknown;
   output?: unknown;
   errorText?: string;
+};
+
+const TOOL_CARDS: Record<string, ComponentType<ToolCardProps>> = {
+  "get-time": TimeCard,
+  "web-fetch": WebFetchCard,
 };
 
 export function ToolPart({
@@ -39,18 +46,9 @@ export function ToolPart({
   // Known tools get a rich card. The lookup uses the base name because MCP
   // namespaces tools as `<server>__<tool>`, and both spellings should resolve
   // to the same card. Unknown tools fall through to the generic renderer.
-  //
-  // createElement rather than `<Card />`: the card comes from a module-level
-  // registry, so it is a fixed component and not one created per render.
-  const Card = toolCardFor(baseToolName(toolName));
+  const Card = TOOL_CARDS[baseToolName(toolName)];
   if (Card) {
-    return createElement(Card, {
-      name: toolName,
-      state: part.state,
-      input: part.input,
-      output: part.output,
-      errorText: part.errorText,
-    });
+    return <Card name={toolName} state={part.state} input={part.input} output={part.output} errorText={part.errorText} />;
   }
 
   // Force the generic card open while the tool runs so the Preparing/Running

@@ -9,6 +9,16 @@ export interface Citation {
   domain?: string;
 }
 
+/** Only http/https URLs are rendered as links; everything else is plain text. */
+function isSafeUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function CitedResponse({
   children,
   citations,
@@ -30,8 +40,9 @@ export function CitedResponse({
         if (match) {
           const idx = parseInt(match[1], 10);
           const citation = citations.find((c) => c.index === idx);
-          if (citation) {
-            const domain = citation.domain || new URL(citation.url).hostname.replace("www.", "");
+          if (citation && isSafeUrl(citation.url)) {
+            const domain =
+              citation.domain || new URL(citation.url).hostname.replace("www.", "");
             return (
               <a
                 key={i}
@@ -51,7 +62,7 @@ export function CitedResponse({
               </a>
             );
           }
-          // No matching citation — render as plain text
+          // No matching citation, or unsafe URL — render as plain text
           return <span key={i}>{part}</span>;
         }
         // Regular text — render through Streamdown
