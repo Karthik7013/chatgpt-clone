@@ -17,7 +17,7 @@ const LANGUAGES = ["python", "node", "javascript", "typescript"] as const;
 
 export const runCodeTool = tool({
   description:
-    "Execute Python or JavaScript/TypeScript code in an isolated sandbox and return the output. Use it for calculations, data analysis, generating charts/CSVs/images, and any task that requires running code. The sandbox has no network access and no persistent files between calls.",
+    "Execute Python or JavaScript/TypeScript code in an isolated sandbox and return the output. Use it for calculations, data analysis, generating charts/CSVs/images, and any task that requires running code. The sandbox has network access and no persistent files between calls. Pass an optional fileUrl to read an uploaded file: the runner downloads it server-side and writes it to /vercel/sandbox/input.bin before the code runs. Files the code produces are uploaded and returned with downloadable links.",
   inputSchema: asSchema(
     z.object({
       code: z.string().describe("The code to execute"),
@@ -30,10 +30,17 @@ export const runCodeTool = tool({
         .max(30000)
         .optional()
         .describe("Timeout in milliseconds (default 15000, max 30000)"),
+      fileUrl: z
+        .string()
+        .url()
+        .optional()
+        .describe(
+          "Optional URL of an uploaded file. The runner downloads it server-side and writes it to /vercel/sandbox/input.bin before running the code.",
+        ),
     }),
   ),
-  async execute({ code, language, timeoutMs }): Promise<SandboxRunResult> {
-    const result = await runWithVercel({ code, language, timeoutMs });
+  async execute({ code, language, timeoutMs, fileUrl }): Promise<SandboxRunResult> {
+    const result = await runWithVercel({ code, language, timeoutMs, fileUrl });
     return result;
   },
 });

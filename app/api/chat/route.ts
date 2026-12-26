@@ -31,7 +31,10 @@ export async function POST(req: Request) {
   // A bad model id or missing API key is the client's fault, not ours.
   let result: ReturnType<typeof streamText>;
   try {
-    const messagesWithFiles = await attachFileContents(messages);
+    const messagesWithFiles = await attachFileContents(
+      messages,
+      new URL(req.url).origin,
+    );
     const modelMessages = await convertToModelMessages(
       withoutFileParts(messagesWithFiles),
     );

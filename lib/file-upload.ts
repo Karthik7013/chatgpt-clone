@@ -1,11 +1,5 @@
-import { getFileExtension, isIngestibleFile } from "@/lib/file-types";
-
 const WORKER_URL = "https://ia-upload.karthiktumala143.workers.dev/";
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
-
-function isTextFile(file: File): boolean {
-  return isIngestibleFile(file.type, file.name);
-}
 
 function getMediaType(file: File): string {
   if (file.type.startsWith("image/")) return "image";
@@ -44,11 +38,11 @@ function mapWorkerResponse(data: {
 }
 
 export function validateFile(file: File): string | null {
+  // Every file type is allowed. Text files use the fast path; anything else
+  // is parsed by the sandbox, so the client must not reject uploads here.
+  // Size is the only upload gate.
   if (file.size > MAX_FILE_SIZE) {
     return `File size exceeds 50 MB limit (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
-  }
-  if (!isTextFile(file)) {
-    return `File type "${file.type || getFileExtension(file.name) || "unknown"}" is not supported. Allowed: text files (TXT, MD, CSV, JSON, code files, etc.). PDF/DOCX reading is not yet supported — paste the text instead.`;
   }
   return null;
 }

@@ -4,9 +4,10 @@
  * `run`/`readFile`/`listFiles` so the tool can collect generated files, and
  * torn down by `destroy`.
  *
- * Security: the sandbox is created with a deny-all network policy and no
- * environment variables, so generated code cannot reach the network or read
- * server secrets. All errors are normalized to SandboxError.
+ * Security: the sandbox allows outbound network so the runner can download
+ * uploaded files and model code can install packages; no environment
+ * variables are injected, so server secrets never enter the sandbox. All
+ * errors are normalized to SandboxError.
  */
 
 import { Sandbox } from "@vercel/sandbox";
@@ -41,7 +42,7 @@ export class VercelSandbox implements SandboxProvider {
     try {
       this.sandbox = await Sandbox.create({
         timeout: this.config.maxTimeoutMs,
-        networkPolicy: "deny-all",
+        networkPolicy: "allow-all",
         resources: { vcpus: 1 },
         // Deliberately no `env`: server secrets never enter the sandbox.
       });

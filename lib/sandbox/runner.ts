@@ -7,6 +7,8 @@
  * - Never throws to the model: every path returns a structured
  *   `{ success, stdout, stderr, exitCode, error }` result.
  * - Uploads generated files to R2 (best effort) and caps output length.
+ * - Optionally downloads an uploaded file and writes it to
+ *   /vercel/sandbox/input.bin before the code runs.
  */
 
 import { classifyError } from "./errors";
@@ -24,6 +26,7 @@ import { createSandbox } from "./factory";
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB per generated file
 const MAX_FILES = 10;
 const DEFAULT_CWD = "/vercel/sandbox";
+const INPUT_FILE_PATH = "/vercel/sandbox/input.bin";
 const SCRIPT_NAMES = new Set(["main.py", "main.ts", "main.js"]);
 
 const UPLOADABLE_EXT = new Set([
@@ -62,6 +65,9 @@ export interface RunOptions {
   code: string;
   language: SandboxLanguage;
   timeoutMs?: number;
+  /** Optional uploaded file. Downloaded server-side and written to
+   * /vercel/sandbox/input.bin before the code runs. */
+  fileUrl?: string;
   config?: SandboxConfig;
   /** Injected for tests; defaults to the Vercel adapter. */
   createProvider?: (config: SandboxConfig) => SandboxProvider;
@@ -69,6 +75,14 @@ export interface RunOptions {
 
 function failure(error: string): SandboxRunResult {
   return { success: false, stdout: "", stderr: "", exitCode: 1, error };
+}
+
+async function downloadFile(url: string): Promise<Buffer> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (!response.ok) {
+    throw new Error(`Failed to download file: ${response.status} ${response.statusText}`);
+  }
+  return Buffer.from(await response.arrayBuffer());
 }
 
 /**
@@ -94,6 +108,11 @@ export async function runWithVercel(options: RunOptions): Promise<SandboxRunResu
     let provider: SandboxProvider | undefined;
     try {
       provider = create(config);
+
+      if (options.fileUrl) {
+        const input = await downloadFile(options.fileUrl);
+        await provider.writeFile(INPUT_FILE_PATH, input);
+      }
 
       const result = await provider.run(options.code, options.language, timeoutMs);
 
