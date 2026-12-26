@@ -12,6 +12,7 @@ import {
   PromptInputAttachButton,
   PromptInputAttachmentsDisplay,
 } from "@/components/ai-elements/prompt-input";
+import { SnowDriftCap } from "@/components/ai-elements/snow-drift-cap";
 import { ModelSelector } from "@/components/model-selector";
 import { ErrorBanner } from "@/components/chat/error-banner";
 import type { PendingFile } from "@/components/chat/use-attachment-upload";
@@ -95,7 +96,10 @@ export function ChatComposer({
         className="hidden"
       />
 
-      <PromptInput onSubmit={onSubmit}>
+      <PromptInput
+        onSubmit={onSubmit}
+        className="relative z-20 border-black/10 dark:border-white/10 shadow-sm dark:shadow-lg"
+      >
         <PromptInputAttachmentsDisplay files={files} onRemove={onRemoveFile} uploading={uploading} />
         <PromptInputTextarea
           value={input}
@@ -123,6 +127,7 @@ export function ChatComposer({
             onStop={onStop}
           />
         </PromptInputToolbar>
+        <SnowDriftCap className="absolute -top-1.5 inset-x-10 h-2.5 z-30 pointer-events-none" />
       </PromptInput>
       <div className="h-3"></div>
     </div>

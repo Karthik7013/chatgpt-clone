@@ -14,6 +14,7 @@ import {
 } from "@/components/ai-elements/conversation";
 import { EmptyHome } from "@/components/ai-elements/empty-home";
 import { Shimmer } from "@/components/ai-elements/shimmer";
+import { SnowfallBackground } from "@/components/ai-elements/snowfall-background";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ErrorBanner } from "@/components/chat/error-banner";
@@ -152,7 +153,8 @@ function ChatSession({
   }, [messages]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col bg-background">
+      <SnowfallBackground />
       {loadFailed ? (
         <ErrorBanner message="Couldn't load saved messages. History may be missing, and new messages won't be saved." className="mx-6 mt-3">
           <button
