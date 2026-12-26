@@ -25,6 +25,9 @@ export function useChats(initialChatId?: string) {
     storageError,
     setStorageError,
     activeTitle,
+    hasMore,
+    isLoadingMore,
+    loadMore,
   } = useChatList(initialChatId);
 
   useChatNavigation({
@@ -78,5 +81,8 @@ export function useChats(initialChatId?: string) {
     pinnedIds,
     togglePin,
     nameFromFirstMessage,
+    hasMore,
+    isLoadingMore,
+    loadMore,
   };
 }

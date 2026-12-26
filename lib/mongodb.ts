@@ -58,6 +58,7 @@ export function getDb(): Promise<Db> {
     .then((client) => client.db(process.env.MONGODB_DB ?? "chatgpt-clone"))
     .then(async (db) => {
       await db.collection("chats").createIndex({ updatedAt: -1 });
+      await db.collection("chats").createIndex({ updatedAt: -1, _id: -1 });
       return db;
     });
   return dbPromise;

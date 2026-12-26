@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { UIMessage } from "ai";
 
 import { getDb, type ChatDoc, type MessageDoc } from "@/lib/mongodb";
-import type { ChatSummary } from "@/lib/chat-store";
+import { PAGE_SIZE } from "@/lib/chat-store";
+import type { ChatPage, ChatSummary } from "@/lib/chat-store";
 
 // Server-only chat persistence.
 //
@@ -20,14 +21,50 @@ function toSummary(doc: ChatDoc): ChatSummary {
   };
 }
 
-export async function listChats(): Promise<ChatSummary[]> {
+export type ListChatsParams = {
+  cursor?: string;
+  limit?: number;
+};
+
+function encodeCursor(updatedAt: number, id: string): string {
+  return Buffer.from(JSON.stringify({ updatedAt, id })).toString("base64url");
+}
+
+function decodeCursor(cursor: string): { updatedAt: number; id: string } {
+  const payload = JSON.parse(
+    Buffer.from(cursor, "base64url").toString("utf8"),
+  ) as { updatedAt: number; id: string };
+  return payload;
+}
+
+export async function listChats({
+  cursor,
+  limit = PAGE_SIZE,
+}: ListChatsParams = {}): Promise<ChatPage> {
   const db = await getDb();
+  const filter: Record<string, unknown> = {};
+  if (cursor) {
+    const { updatedAt, id } = decodeCursor(cursor);
+    filter.$or = [
+      { updatedAt: { $lt: updatedAt } },
+      { updatedAt, _id: { $lt: id } },
+    ];
+  }
   const docs = await db
     .collection<ChatDoc>("chats")
-    .find()
-    .sort({ updatedAt: -1 })
+    .find(filter)
+    .sort({ updatedAt: -1, _id: -1 })
+    .limit(limit + 1)
     .toArray();
-  return docs.map(toSummary);
+
+  const hasMore = docs.length > limit;
+  const page = hasMore ? docs.slice(0, limit) : docs;
+  const last = page[page.length - 1];
+  return {
+    chats: page.map(toSummary),
+    hasMore,
+    nextCursor: hasMore && last ? encodeCursor(last.updatedAt, last._id) : null,
+  };
 }
 
 export async function createChat(): Promise<ChatSummary> {

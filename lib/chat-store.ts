@@ -16,6 +16,14 @@ export type ChatSummary = {
   updatedAt: number;
 };
 
+export type ChatPage = {
+  chats: ChatSummary[];
+  hasMore: boolean;
+  nextCursor: string | null;
+};
+
+export const PAGE_SIZE = 20;
+
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -33,8 +41,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function listChats(): Promise<ChatSummary[]> {
-  return request<ChatSummary[]>("/api/chats");
+export async function listChats({
+  cursor,
+  limit = PAGE_SIZE,
+}: { cursor?: string; limit?: number } = {}): Promise<ChatPage> {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  if (limit !== PAGE_SIZE) params.set("limit", String(limit));
+  const path = `/api/chats${params.toString() ? `?${params.toString()}` : ""}`;
+  return request<ChatPage>(path);
 }
 
 export async function createChat(): Promise<ChatSummary> {

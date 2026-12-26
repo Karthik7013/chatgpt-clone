@@ -5,7 +5,7 @@ import * as React from "react";
 import { dedupeById } from "@/lib/chat-list";
 import { chatIdFromPath, writeChatUrl } from "@/lib/chat-url";
 import type { ChatSummary } from "@/lib/chat-store";
-import { listChats } from "@/lib/chat-store";
+import { listChats, PAGE_SIZE } from "@/lib/chat-store";
 
 /**
  * Handles Back/Forward navigation between chats. The browser has already
@@ -40,7 +40,9 @@ export function useChatNavigation({
       }
 
       try {
-        const existing = dedupeById(await listChats());
+        const existing = dedupeById(
+          (await listChats({ limit: PAGE_SIZE })).chats,
+        );
         if (cancelled) return;
 
         const requested = existing.find((chat) => chat.id === id);

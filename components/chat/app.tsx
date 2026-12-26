@@ -34,6 +34,9 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
     pinnedIds,
     togglePin,
     nameFromFirstMessage,
+    hasMore,
+    isLoadingMore,
+    loadMore,
   } = useChats(initialChatId);
 
   if (!ready) return <FullPageSpinner />;
@@ -54,6 +57,9 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
         onDelete={(id) => void deleteChatById(id)}
         onPin={(id) => void togglePin(id)}
         onExport={(id, title) => void exportChatById(id, title)}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        loadMore={loadMore}
       />
 
       <SidebarInset className="md:p-3 bg-sidebar md:pl-0">

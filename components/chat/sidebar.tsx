@@ -13,6 +13,7 @@ import {
   Share2,
   SparklesIcon,
   Trash2Icon,
+  Loader2,
 } from "lucide-react";
 
 import type { ChatSummary } from "@/lib/chat-store";
@@ -56,6 +57,9 @@ export function ChatSidebar({
   onDelete,
   onPin,
   onExport,
+  hasMore,
+  isLoadingMore,
+  loadMore,
 }: {
   chats: ChatSummary[];
   activeChatId: string;
@@ -66,8 +70,27 @@ export function ChatSidebar({
   onDelete: (id: string) => void;
   onPin: (id: string) => void;
   onExport: (id: string, title: string) => void;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  loadMore: () => void;
 }) {
   const { isMobile, open, setOpenMobile, toggleSidebar } = useSidebar();
+  const sentinelRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+          void loadMore();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, isLoadingMore, loadMore]);
 
   const pinnedChats = chats.filter((chat) => pinnedIds.has(chat.id));
   const recentChats = chats.filter((chat) => !pinnedIds.has(chat.id));
@@ -176,6 +199,17 @@ export function ChatSidebar({
                         onExport={() => onExport(chat.id, chat.title)}
                       />
                     ))}
+                    {isLoadingMore && (
+                      <SidebarMenuItem>
+                        <div className="flex items-center gap-2 px-2 py-2 text-xs text-muted-foreground">
+                          <Loader2 className="size-3.5 animate-spin" />
+                          <span>Loading more…</span>
+                        </div>
+                      </SidebarMenuItem>
+                    )}
+                    {hasMore && (
+                      <div ref={sentinelRef} className="px-2 py-1" />
+                    )}
                   </>
                 ) : null}
               </>
