@@ -100,7 +100,7 @@ export function ChatComposer({
         <PromptInputTextarea
           value={input}
           onChange={(e) => onInputChange(e.target.value)}
-          placeholder="Message…"
+          placeholder="Ask OpenChat"
           disabled={isBusy}
         />
         <PromptInputToolbar>
