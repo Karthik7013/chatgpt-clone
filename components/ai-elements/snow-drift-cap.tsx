@@ -17,7 +17,7 @@ export function SnowDriftCap({ className }: { className?: string }) {
     "C 160,4 250,12 330,6 " +
     "C 410,0 490,8 570,2 " +
     "C 650,-4 730,4 810,-2 " +
-    "C 890,-6 950,0 1000,8 " +
+    "C 890,-6 950,0 970,8 " +
     "L 30,8 Z";
 
   const shadow =
@@ -25,7 +25,7 @@ export function SnowDriftCap({ className }: { className?: string }) {
     "C 160,9.5 250,10.5 330,10 " +
     "C 410,9 490,10 570,9.5 " +
     "C 650,9 730,10 810,9 " +
-    "C 890,9.5 950,9.5 1000,10 " +
+    "C 890,9.5 950,9.5 970,10 " +
     "L 30,10 Z";
 
   const edge =
@@ -33,8 +33,8 @@ export function SnowDriftCap({ className }: { className?: string }) {
     "C 160,4 250,12 330,6 " +
     "C 410,0 490,8 570,2 " +
     "C 650,-4 730,4 810,-2 " +
-    "C 890,-6 950,0 1000,8 " +
-    "L 1000,10 " +
+    "C 890,-6 950,0 970,8 " +
+    "L 970,10 " +
     "L 30,10 Z";
 
   const fill = dark ? "#e8e8e6" : "#ffffff";
@@ -44,6 +44,8 @@ export function SnowDriftCap({ className }: { className?: string }) {
   return (
     <svg
       className={className}
+      width="100%"
+      height="100%"
       aria-hidden="true"
       viewBox="0 0 1000 16"
       preserveAspectRatio="none"

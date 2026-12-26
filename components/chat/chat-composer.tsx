@@ -127,7 +127,7 @@ export function ChatComposer({
             onStop={onStop}
           />
         </PromptInputToolbar>
-        <SnowDriftCap className="absolute -top-1.5 inset-x-10 h-2.5 z-30 pointer-events-none" />
+        <SnowDriftCap className="absolute -top-1.5 left-0 right-0 h-2.5 z-30 pointer-events-none" />
       </PromptInput>
       <div className="h-3"></div>
     </div>
