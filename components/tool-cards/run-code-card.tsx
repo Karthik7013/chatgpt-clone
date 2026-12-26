@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -12,13 +12,13 @@ import {
   Loader2,
   Terminal,
 } from "lucide-react";
-import { codeToHtml } from "shiki";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceLine, TraceTitle } from "@/components/ui/trace";
+import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block";
 import type { ToolCardProps } from "@/components/tool-cards/types";
 import { cn } from "@/lib/utils";
 
@@ -45,52 +45,19 @@ type RunCodeOutput = {
   files?: RunCodeFile[];
 };
 
-const SHIKI_LANG: Record<string, string> = {
-  python: "python",
-  node: "typescript",
-  typescript: "typescript",
-  javascript: "javascript",
-};
+function CodeBlockSnippet({ code }: { code: string }) {
+  return (
+    <CodeBlock size="sm">
+      <CodeBlockContent wrap className="max-h-64 bg-surface">{code}</CodeBlockContent>
+    </CodeBlock>
+  );
+}
 
 function formatBytes(bytes?: number): string {
   if (typeof bytes !== "number" || !Number.isFinite(bytes)) return "";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-/** Truncated HTML-highlighted code block, with a plain-text fallback. */
-function CodeBlock({ code, language }: { code: string; language?: string }) {
-  const [html, setHtml] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const lang = SHIKI_LANG[language ?? ""] ?? "plaintext";
-    codeToHtml(code, { lang, theme: "github-dark" })
-      .then((out) => {
-        if (!cancelled) setHtml(out);
-      })
-      .catch(() => {
-        if (!cancelled) setHtml(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [code, language]);
-
-  if (html === null) {
-    return (
-      <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 text-xs leading-5 text-foreground/90">
-        <code>{code}</code>
-      </pre>
-    );
-  }
-  return (
-    <pre
-      className="overflow-x-auto rounded-lg p-3 text-xs leading-5 [&_code]:font-mono"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
 }
 
 /** Card for the `run_code` tool: code, status, stdout/stderr, and files. */
@@ -128,8 +95,8 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
 
   return (
     <Card className="w-full max-w-full overflow-hidden">
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex items-center gap-2 border-border bg-sidebar px-3.5 py-2.5">
+      <TraceCollapsible className="border-none" open={open} onOpenChange={setOpen}>
+        <div className="flex items-center gap-2 bg-sidebar px-3.5 py-2.5">
           <Terminal className="size-4 shrink-0 text-lime-400" />
           <span className="text-sm font-medium">Sandbox</span>
           <Badge variant="outline" className="text-[10px]">
@@ -171,25 +138,25 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               </Button>
             )}
-              <CollapsibleTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label="Toggle details"
-                >
-                  <ChevronDown
-                    className={cn("size-3.5 transition-transform", open && "rotate-180")}
-                  />
-                </Button>
-              </CollapsibleTrigger>
+            <TraceCollapsibleTrigger>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 flex justify-center text-center"
+                aria-label="Toggle details"
+              >
+                <ChevronDown
+                  className={cn("size-3.5 transition-transform", open && "rotate-180")}
+                />
+              </Button>
+            </TraceCollapsibleTrigger>
           </div>
         </div>
 
-        <CollapsibleContent className="bg-sidebar p-2 border-border">
+        <TraceCollapsibleContent className="bg-sidebar p-2 border-border">
           <div className="bg-surface space-y-3 rounded-md border-border px-3.5 py-3">
-            {code && <CodeBlock code={code} language={language} />}
+            {code && <CodeBlockSnippet code={code} />}
 
             {isRunning && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -281,10 +248,8 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
 
                 {stdout && (
                   <div className="overflow-hidden rounded-lg border border-border">
-                    <div className="flex items-center justify-between border-b border-border bg-surface-2 px-3 py-1.5">
-                      <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                        stdout
-                      </span>
+                    <TraceLine>
+                      <TraceTitle>stdout</TraceTitle>
                       <Button
                         type="button"
                         variant="ghost"
@@ -303,7 +268,7 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
                       >
                         {stdoutCopied ? <Check className="size-3" /> : <Copy className="size-3" />}
                       </Button>
-                    </div>
+                    </TraceLine>
                     <ScrollArea className="max-h-64">
                       <pre className="whitespace-pre-wrap break-all p-3 text-xs leading-5 text-foreground/90">
                         {stdout}
@@ -344,8 +309,8 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
               </ScrollArea>
             )}
           </div>
-        </CollapsibleContent>
-      </Collapsible>
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
     </Card>
   );
 }

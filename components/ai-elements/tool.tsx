@@ -10,10 +10,18 @@ import {
 } from "lucide-react";
 
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace";
+import {
+  CodeBlock,
+  CodeBlockContent,
+} from "@/components/ui/code-block";
 import { cn } from "@/lib/utils";
 
 export type ToolState =
@@ -36,20 +44,15 @@ export function Tool({
   children: React.ReactNode;
 }) {
   return (
-    <Collapsible
-      open={controlledOpen}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-    >
-      <div
-        className={cn(
-          "w-full max-w-full overflow-hidden rounded-xl border border-border bg-surface",
-          className,
-        )}
+    <Trace className={className}>
+      <TraceCollapsible
+        open={controlledOpen}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
       >
         {children}
-      </div>
-    </Collapsible>
+      </TraceCollapsible>
+    </Trace>
   );
 }
 
@@ -92,19 +95,15 @@ export function ToolHeader({
   const name = type.replace(/^tool-/, "").replace(/_/g, " ");
 
   return (
-    <CollapsibleTrigger asChild>
-      <button
-        type="button"
-        className={cn(
-          "flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2",
-          className,
-        )}
-      >
-        <span className="flex items-center gap-2 text-sm font-medium capitalize">
-          <WrenchIcon className="size-3.5 text-muted-foreground" />
-          {name}
-        </span>
-        <span className="flex items-center gap-3">
+    <TraceCollapsibleTrigger className={className}>
+      <div className="flex gap-1.5">
+        <TraceLine>
+          <TraceIcon>
+            <WrenchIcon className="size-3.5 text-muted-foreground" />
+          </TraceIcon>
+          <TraceTitle className="capitalize">{name}</TraceTitle>
+        </TraceLine>
+        <TraceLine className="flex items-center gap-3">
           <span className={cn("flex items-center gap-1.5 text-xs", meta.tone)}>
             {meta.icon}
             {meta.label}
@@ -115,36 +114,26 @@ export function ToolHeader({
               "data-[state=open]:rotate-180",
             )}
           />
-        </span>
-      </button>
-    </CollapsibleTrigger>
+        </TraceLine>
+      </div>
+    </TraceCollapsibleTrigger>
   );
 }
 
 export function ToolContent({ children }: { children: React.ReactNode }) {
-  return (
-    <CollapsibleContent>
-      <div className="border-t border-border px-3.5 py-3">{children}</div>
-    </CollapsibleContent>
-  );
-}
-
-function CodeBlock({ value }: { value: unknown }) {
-  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
-  return (
-    <pre className="max-h-64 overflow-auto rounded-lg bg-surface-2 p-3 text-xs leading-5 text-foreground/90">
-      <code>{text}</code>
-    </pre>
-  );
+  return <TraceCollapsibleContent>{children}</TraceCollapsibleContent>;
 }
 
 export function ToolInput({ input }: { input: unknown }) {
+  const text = typeof input === "string" ? input : JSON.stringify(input, null, 2);
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Input
       </span>
-      <CodeBlock value={input} />
+      <CodeBlock size="sm">
+        <CodeBlockContent wrap className="max-h-64">{text}</CodeBlockContent>
+      </CodeBlock>
     </div>
   );
 }
@@ -159,7 +148,9 @@ export function ToolOutput({
   if (errorText) {
     return (
       <div className="mt-3 flex flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase tracking-wide text-danger">Error</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-danger">
+          Error
+        </span>
         <div className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-xs text-danger">
           {errorText}
         </div>
@@ -167,12 +158,15 @@ export function ToolOutput({
     );
   }
   if (output === undefined) return null;
+  const text = typeof output === "string" ? output : JSON.stringify(output, null, 2);
   return (
     <div className="mt-3 flex flex-col gap-1.5">
       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Output
       </span>
-      <CodeBlock value={output} />
+      <CodeBlock size="sm">
+        <CodeBlockContent wrap className="max-h-64">{text}</CodeBlockContent>
+      </CodeBlock>
     </div>
   );
 }
