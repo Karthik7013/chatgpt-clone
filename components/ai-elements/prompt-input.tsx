@@ -46,7 +46,7 @@ export const PromptInputTextarea = React.forwardRef<
     const el = innerRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
   }, []);
 
   React.useEffect(() => {
@@ -69,7 +69,7 @@ export const PromptInputTextarea = React.forwardRef<
         onKeyDown?.(e);
       }}
       className={cn(
-        "max-h-[200px] min-h-[24px] w-full resize-none bg-transparent px-2 py-1.5 text-[15px] font-medium leading-6 text-foreground placeholder:text-muted-foreground focus:outline-none",
+        "max-h-[240px] min-h-[48px] w-full resize-none bg-transparent px-2 py-2 text-[15px] font-medium leading-6 text-foreground placeholder:text-muted-foreground focus:outline-none",
         className,
       )}
       {...props}

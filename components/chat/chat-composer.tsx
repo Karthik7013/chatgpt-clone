@@ -76,7 +76,7 @@ export function ChatComposer({
   const nothingToSend = input.trim() === "" && files.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl bg-background px-2 md:px-0">
+    <div className="mx-auto w-full max-w-3xl bg-background px-2">
       {saveError ? (
         <ErrorBanner message={saveError} className="mt-2">
           <button type="button" onClick={onDismissSaveError} className="rounded hover:underline">
