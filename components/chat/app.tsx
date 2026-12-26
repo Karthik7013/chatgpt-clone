@@ -84,13 +84,16 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
             ) : null}
 
             <div className="flex flex-1 flex-col overflow-hidden">
-              <ChatWindow
-                key={activeChatId}
-                chatId={activeChatId}
-                onFirstMessage={(message) =>
-                  void nameFromFirstMessage(activeChatId, message)
-                }
-              />
+            <ChatWindow
+              key={activeChatId}
+              chatId={activeChatId}
+              onFirstMessage={(message) =>
+                void nameFromFirstMessage(activeChatId, message)
+              }
+              onTitleGenerated={(title) =>
+                void renameChatById(activeChatId, title)
+              }
+            />
             </div>
           </div>
         </div>

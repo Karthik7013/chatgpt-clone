@@ -52,6 +52,22 @@ export async function renameChat(id: string, title: string): Promise<void> {
   });
 }
 
+export async function generateChatTitle(
+  id: string,
+  messages: UIMessage[],
+  model?: string,
+): Promise<string> {
+  const data = await request<{ title: string }>(
+    `/api/chats/${encodeURIComponent(id)}/title`,
+    {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ messages, model }),
+    },
+  );
+  return data.title;
+}
+
 export async function deleteChat(id: string): Promise<void> {
   await request<unknown>(`/api/chats/${encodeURIComponent(id)}`, {
     method: "DELETE",

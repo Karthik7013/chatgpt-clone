@@ -18,6 +18,7 @@ import { MessageBubble } from "@/components/chat/message-bubble";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ErrorBanner } from "@/components/chat/error-banner";
 import { useAttachmentUpload } from "@/components/chat/use-attachment-upload";
+import { generateChatTitle } from "@/lib/chat-store";
 import {
   useAutosaveMessages,
   usePersistedMessages,
@@ -30,9 +31,11 @@ import {
 export function ChatWindow({
   chatId,
   onFirstMessage,
+  onTitleGenerated,
 }: {
   chatId: string;
   onFirstMessage: (message: UIMessage) => void;
+  onTitleGenerated?: (title: string) => void;
 }) {
   const { messages, loadFailed } = usePersistedMessages(chatId);
 
@@ -49,6 +52,7 @@ export function ChatWindow({
       chatId={chatId}
       initialMessages={messages}
       onFirstMessage={onFirstMessage}
+      onTitleGenerated={onTitleGenerated}
       loadFailed={loadFailed}
     />
   );
@@ -62,17 +66,20 @@ function ChatSession({
   chatId,
   initialMessages,
   onFirstMessage,
+  onTitleGenerated,
   loadFailed,
 }: {
   chatId: string;
   initialMessages: UIMessage[];
   onFirstMessage: (message: UIMessage) => void;
+  onTitleGenerated?: (title: string) => void;
   loadFailed: boolean;
 }) {
   const [input, setInput] = React.useState("");
   const [model, setModel] = React.useState(DEFAULT_MODEL_ID);
   const [webSearchEnabled, setWebSearchEnabled] = React.useState(true);
   const hasNotifiedFirstMessage = React.useRef(initialMessages.length > 0);
+  const hasGeneratedTitle = React.useRef(initialMessages.length > 0);
 
   const upload = useAttachmentUpload();
 
@@ -90,9 +97,18 @@ function ChatSession({
     transport,
   });
 
-  const isBusy = status === "submitted" || status === "streaming";
+  // Generate a concise title after the first assistant reply completes.
+  React.useEffect(() => {
+    if (hasGeneratedTitle.current) return;
+    if (status !== "ready") return;
+    if (!messages.some((m) => m.role === "assistant")) return;
+    hasGeneratedTitle.current = true;
+    void generateChatTitle(chatId, messages, model)
+      .then((title) => onTitleGenerated?.(title))
+      .catch(() => {});
+  }, [status, messages, chatId, model]);
 
-  // Tell the parent about the first user message so it can name the chat.
+  const isBusy = status === "submitted" || status === "streaming";
   React.useEffect(() => {
     if (hasNotifiedFirstMessage.current) return;
     const firstUser = messages.find((m) => m.role === "user");
