@@ -163,7 +163,7 @@ export function SidebarHeader({ className, ...props }: React.HTMLAttributes<HTML
 export function SidebarContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-2 py-1", className)}
+      className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-2 py-1", className)}
       {...props}
     />
   );
@@ -174,7 +174,7 @@ export function SidebarFooter({ className, ...props }: React.HTMLAttributes<HTML
 }
 
 export function SidebarMenu({ className, ...props }: React.HTMLAttributes<HTMLUListElement>) {
-  return <ul className={cn("flex flex-col gap-0.5 overflow-hidden", className)} {...props} />;
+  return <ul className={cn("flex flex-col gap-0.5 overflow-x-hidden", className)} {...props} />;
 }
 
 export function SidebarMenuItem({ className, ...props }: React.HTMLAttributes<HTMLLIElement>) {
