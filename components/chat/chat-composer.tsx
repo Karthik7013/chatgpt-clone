@@ -4,6 +4,14 @@ import type * as React from "react";
 import type { ChatStatus } from "ai";
 import { Globe } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import {
   PromptInput,
   PromptInputSubmit,
@@ -77,7 +85,8 @@ export function ChatComposer({
   const nothingToSend = input.trim() === "" && files.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl bg-background px-2">
+    <TooltipProvider>
+      <div className="mx-auto w-full max-w-3xl bg-background px-2">
       {saveError ? (
         <ErrorBanner message={saveError} className="mt-2">
           <button type="button" onClick={onDismissSaveError} className="rounded hover:underline">
@@ -110,15 +119,24 @@ export function ChatComposer({
         <PromptInputToolbar>
           <div className="flex items-center gap-1">
             <PromptInputAttachButton onClick={openFilePicker} disabled={isBusy || uploading} />
-            <button
-              type="button"
-              onClick={onToggleWebSearch}
-              title={webSearchEnabled ? "Web search: ON" : "Web search: OFF"}
-              aria-pressed={webSearchEnabled}
-              className={`rounded-md p-1.5 transition-colors ${webSearchEnabled ? "text-primary" : "text-muted-foreground hover:bg-surface-2"}`}
-            >
-              <Globe className="size-4" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onToggleWebSearch}
+                  aria-pressed={webSearchEnabled}
+                  className={cn(
+                    webSearchEnabled ? "text-primary" : "text-muted-foreground hover:bg-surface-2",
+                  )}
+                >
+                  <Globe className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {webSearchEnabled ? "Web search: ON" : "Web search: OFF"}
+              </TooltipContent>
+            </Tooltip>
             <ModelSelector model={modelId} onModelChange={onModelChange} />
           </div>
           <PromptInputSubmit
@@ -131,5 +149,6 @@ export function ChatComposer({
       </PromptInput>
       <div className="h-3"></div>
     </div>
+  </TooltipProvider>
   );
 }

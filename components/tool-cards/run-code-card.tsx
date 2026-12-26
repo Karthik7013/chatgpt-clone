@@ -16,6 +16,7 @@ import { codeToHtml } from "shiki";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ToolCardProps } from "@/components/tool-cards/types";
@@ -126,7 +127,7 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
   const files = outData && Array.isArray(outData.files) ? outData.files : [];
 
   return (
-    <div className="w-full max-w-full overflow-hidden rounded-xl border border-border bg-surface">
+    <Card className="w-full max-w-full overflow-hidden">
       <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex items-center gap-2 border-border bg-sidebar px-3.5 py-2.5">
           <Terminal className="size-4 shrink-0 text-lime-400" />
@@ -345,6 +346,6 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
           </div>
         </CollapsibleContent>
       </Collapsible>
-    </div>
+    </Card>
   );
 }

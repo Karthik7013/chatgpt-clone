@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink, Globe, Loader2, AlertCircle } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import type { ToolCardProps } from "@/components/tool-cards/types";
 
 type WebFetchInput = { url?: string };
@@ -13,7 +14,7 @@ export function WebFetchCard({ state, input, output, errorText }: ToolCardProps)
   const content = outData?.content ?? "";
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card className="overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <Globe className="size-4 text-blue-500" />
         <span className="text-sm font-medium">Web Fetch</span>
@@ -62,6 +63,6 @@ export function WebFetchCard({ state, input, output, errorText }: ToolCardProps)
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
