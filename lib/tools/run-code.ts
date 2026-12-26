@@ -17,7 +17,7 @@ const LANGUAGES = ["python", "node", "javascript", "typescript"] as const;
 
 export const runCodeTool = tool({
   description:
-    "Execute Python or JavaScript/TypeScript code in an isolated sandbox and return the output. Use it for calculations, data analysis, generating charts/CSVs/images, and any task that requires running code. The sandbox has network access and no persistent files between calls. Pass an optional fileUrl to read an uploaded file: the runner downloads it server-side and writes it to /vercel/sandbox/input.bin before the code runs. Files the code produces are uploaded and returned with downloadable links.",
+    "Execute Python or JavaScript/TypeScript code in an isolated sandbox and return the output. Use it for calculations, data analysis, generating charts/CSVs/images, and any task that requires running code. Pass the code and a language (python, node, javascript, or typescript). Optionally pass fileUrl to read an uploaded file server-side. Returns { success, stdout, stderr, exitCode, files?: [{ url, size, mimeType }] }. The sandbox has network access but does not persist files between calls.",
   inputSchema: asSchema(
     z.object({
       code: z.string().describe("The code to execute"),

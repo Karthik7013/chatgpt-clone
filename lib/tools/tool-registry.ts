@@ -18,7 +18,7 @@ import { runCodeTool } from "@/lib/tools/run-code";
  */
 export const getTimeTool = tool({
   description:
-    "Get the current date and time. Use it whenever the user asks what time or day it is.",
+    "Get the current date and time. Use it when the user asks what time or day it is. Returns { content: [{ type: 'text', text }] }.",
   inputSchema: asSchema(
     z.object({
       timezone: z
@@ -69,7 +69,7 @@ const DEFAULT_RESULTS = 3;
 
 export const webSearchTool = tool({
   description:
-    "Search the web and read full page content. Returns search results with fetched content from each page. Use when the user asks about current events, recent news, or anything you need real-time information about. Always cite sources using [1], [2], etc.",
+    "Search the web and read full page content. Returns search results with fetched content from each page. Each result has { index, title, url, domain, summary, content }. Use when the user asks about current events, recent news, or anything you need real-time information about. Always cite sources using [1], [2], etc.",
   inputSchema: asSchema(
     z.object({
       query: z.string().describe("The search query"),
