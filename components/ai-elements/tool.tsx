@@ -9,6 +9,11 @@ import {
   WrenchIcon,
 } from "lucide-react";
 
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
 export type ToolState =
@@ -16,11 +21,6 @@ export type ToolState =
   | "input-available"
   | "output-available"
   | "output-error";
-
-const ToolContext = React.createContext<{
-  open: boolean;
-  setOpen: (open: boolean) => void;
-} | null>(null);
 
 export function Tool({
   defaultOpen = false,
@@ -35,17 +35,12 @@ export function Tool({
   className?: string;
   children: React.ReactNode;
 }) {
-  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
-  const open = controlledOpen ?? internalOpen;
-  const setOpen = React.useCallback(
-    (value: boolean) => {
-      if (controlledOpen === undefined) setInternalOpen(value);
-      onOpenChange?.(value);
-    },
-    [controlledOpen, onOpenChange],
-  );
   return (
-    <ToolContext.Provider value={{ open, setOpen }}>
+    <Collapsible
+      open={controlledOpen}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+    >
       <div
         className={cn(
           "w-full max-w-full overflow-hidden rounded-xl border border-border bg-surface",
@@ -54,7 +49,7 @@ export function Tool({
       >
         {children}
       </div>
-    </ToolContext.Provider>
+    </Collapsible>
   );
 }
 
@@ -93,43 +88,45 @@ export function ToolHeader({
   state: ToolState;
   className?: string;
 }) {
-  const ctx = React.useContext(ToolContext);
   const meta = STATE_META[state];
   const name = type.replace(/^tool-/, "").replace(/_/g, " ");
 
   return (
-    <button
-      type="button"
-      onClick={() => ctx?.setOpen(!ctx.open)}
-      className={cn(
-        "flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2",
-        className,
-      )}
-    >
-      <span className="flex items-center gap-2 text-sm font-medium capitalize">
-        <WrenchIcon className="size-3.5 text-muted-foreground" />
-        {name}
-      </span>
-      <span className="flex items-center gap-3">
-        <span className={cn("flex items-center gap-1.5 text-xs", meta.tone)}>
-          {meta.icon}
-          {meta.label}
+    <CollapsibleTrigger asChild>
+      <button
+        type="button"
+        className={cn(
+          "flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2",
+          className,
+        )}
+      >
+        <span className="flex items-center gap-2 text-sm font-medium capitalize">
+          <WrenchIcon className="size-3.5 text-muted-foreground" />
+          {name}
         </span>
-        <ChevronDownIcon
-          className={cn(
-            "size-3.5 text-muted-foreground transition-transform",
-            ctx?.open && "rotate-180",
-          )}
-        />
-      </span>
-    </button>
+        <span className="flex items-center gap-3">
+          <span className={cn("flex items-center gap-1.5 text-xs", meta.tone)}>
+            {meta.icon}
+            {meta.label}
+          </span>
+          <ChevronDownIcon
+            className={cn(
+              "size-3.5 text-muted-foreground transition-transform",
+              "data-[state=open]:rotate-180",
+            )}
+          />
+        </span>
+      </button>
+    </CollapsibleTrigger>
   );
 }
 
 export function ToolContent({ children }: { children: React.ReactNode }) {
-  const ctx = React.useContext(ToolContext);
-  if (!ctx?.open) return null;
-  return <div className="border-t border-border px-3.5 py-3">{children}</div>;
+  return (
+    <CollapsibleContent>
+      <div className="border-t border-border px-3.5 py-3">{children}</div>
+    </CollapsibleContent>
+  );
 }
 
 function CodeBlock({ value }: { value: unknown }) {
