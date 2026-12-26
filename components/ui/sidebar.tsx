@@ -77,6 +77,7 @@ export function SidebarProvider({
           {
             "--sidebar-width": "17rem",
             "--sidebar-width-icon": "3.5rem",
+            "--sidebar-width-mobile": "17rem",
             ...style,
           } as React.CSSProperties
         }

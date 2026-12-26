@@ -58,6 +58,10 @@
   --danger: #b05730;
 }
 
+:root {
+  --sidebar-width-mobile: 17rem;
+}
+
 .dark {
   --card: #2c2c2b;
   --ring: #d97757;

@@ -80,24 +80,25 @@ export function ChatHeader({
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background px-4">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-2 bg-background px-4">
       <SidebarTrigger />
-      <span
-        role="button"
-        tabIndex={0}
-        onClick={openRename}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openRename();
-          }
-        }}
-        className="min-w-0 flex-1 truncate cursor-pointer text-sm font-medium select-none hover:text-foreground"
-        title="Rename chat"
-      >
-        {title}
-      </span>
-
+      <div className="flex-1">
+        <span
+          role="button"
+          tabIndex={0}
+          onClick={openRename}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openRename();
+            }
+          }}
+          className="min-w-0 truncate max-w-60 cursor-pointer text-sm font-medium select-none hover:text-foreground"
+          title="Rename chat"
+        >
+          {title}
+        </span>
+      </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
