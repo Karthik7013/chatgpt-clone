@@ -77,6 +77,19 @@ function failure(error: string): SandboxRunResult {
   return { success: false, stdout: "", stderr: "", exitCode: 1, error };
 }
 
+function shouldRetry(
+  classified: ReturnType<typeof classifyError>,
+  attempt: number,
+  maxAttempts: number,
+): boolean {
+  return classified.isRetryable && attempt < maxAttempts - 1;
+}
+
+async function stageInputFile(provider: SandboxProvider, fileUrl: string): Promise<void> {
+  const input = await downloadFile(fileUrl);
+  await provider.writeFile(INPUT_FILE_PATH, input);
+}
+
 async function downloadFile(url: string): Promise<Buffer> {
   const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
   if (!response.ok) {
@@ -110,8 +123,7 @@ export async function runWithVercel(options: RunOptions): Promise<SandboxRunResu
       provider = create(config);
 
       if (options.fileUrl) {
-        const input = await downloadFile(options.fileUrl);
-        await provider.writeFile(INPUT_FILE_PATH, input);
+        await stageInputFile(provider, options.fileUrl);
       }
 
       const result = await provider.run(options.code, options.language, timeoutMs);
@@ -135,7 +147,7 @@ export async function runWithVercel(options: RunOptions): Promise<SandboxRunResu
       return result;
     } catch (error) {
       const classified = classifyError(error);
-      if (classified.isRetryable && attempt < maxAttempts - 1) {
+      if (shouldRetry(classified, attempt, maxAttempts)) {
         await sleep(backoff(attempt));
         continue;
       }
