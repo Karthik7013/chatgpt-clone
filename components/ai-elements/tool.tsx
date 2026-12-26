@@ -2,11 +2,9 @@
 
 import * as React from "react";
 import {
-  CheckCircle2Icon,
   ChevronDownIcon,
-  CircleAlertIcon,
-  LoaderCircleIcon,
-  WrenchIcon,
+  TerminalIcon,
+  Wrench,
 } from "lucide-react";
 
 import {
@@ -56,65 +54,49 @@ export function Tool({
   );
 }
 
-const STATE_META: Record<
-  ToolState,
-  { label: string; icon: React.ReactNode; tone: string }
-> = {
-  "input-streaming": {
-    label: "Preparing…",
-    icon: <LoaderCircleIcon className="size-3.5 animate-spin" />,
-    tone: "text-muted-foreground",
-  },
-  "input-available": {
-    label: "Running…",
-    icon: <LoaderCircleIcon className="size-3.5 animate-spin" />,
-    tone: "text-primary",
-  },
-  "output-available": {
-    label: "Completed",
-    icon: <CheckCircle2Icon className="size-3.5" />,
-    tone: "text-primary",
-  },
-  "output-error": {
-    label: "Error",
-    icon: <CircleAlertIcon className="size-3.5" />,
-    tone: "text-danger",
-  },
-};
-
 export function ToolHeader({
   type,
   state,
+  streaming,
   className,
 }: {
   type: string;
   state: ToolState;
+  streaming?: boolean;
   className?: string;
 }) {
-  const meta = STATE_META[state];
   const name = type.replace(/^tool-/, "").replace(/_/g, " ");
+
+  let status: "running" | "error" | undefined;
+  let title: string;
+
+  if (state === "input-streaming" || state === "input-available") {
+    status = "running";
+    title = streaming ? "Running …" : "Running";
+  } else if (state === "output-available") {
+    title = `${name}`;
+  } else if (state === "output-error") {
+    status = "error";
+    title = `Failed to run ${name}`;
+  } else {
+    title = name;
+  }
 
   return (
     <TraceCollapsibleTrigger className={className}>
       <div className="flex gap-1.5">
-        <TraceLine>
+        <TraceLine status={status}>
           <TraceIcon>
-            <WrenchIcon className="size-3.5 text-muted-foreground" />
+            <Wrench className="size-3.5 text-muted-foreground" />
           </TraceIcon>
-          <TraceTitle className="capitalize">{name}</TraceTitle>
+          <TraceTitle className="capitalize">{title}</TraceTitle>
         </TraceLine>
-        <TraceLine className="flex items-center gap-3">
-          <span className={cn("flex items-center gap-1.5 text-xs", meta.tone)}>
-            {meta.icon}
-            {meta.label}
-          </span>
-          <ChevronDownIcon
-            className={cn(
-              "size-3.5 text-muted-foreground transition-transform",
-              "data-[state=open]:rotate-180",
-            )}
-          />
-        </TraceLine>
+        <ChevronDownIcon
+          className={cn(
+            "size-3.5 text-muted-foreground transition-transform",
+            "data-[state=open]:rotate-180",
+          )}
+        />
       </div>
     </TraceCollapsibleTrigger>
   );

@@ -75,9 +75,19 @@ TraceIcon.displayName = "TraceIcon";
 
 const TraceLine = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, children }, ref) => (
-  <div ref={ref} className={cn("flex items-center gap-1.5 text-xs", className)}>
+  React.HTMLAttributes<HTMLDivElement> & {
+    status?: "running" | "error";
+  }
+>(({ className, status, children }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "flex items-center gap-1.5 text-xs",
+      status === "running" && "text-primary",
+      status === "error" && "text-destructive",
+      className,
+    )}
+  >
     {children}
   </div>
 ));

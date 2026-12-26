@@ -1,8 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, GlobeIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";
 
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace";
 import { cn } from "@/lib/utils";
 
 export function Sources({
@@ -16,34 +25,51 @@ export function Sources({
   if (sources.length === 0) return null;
 
   return (
-    <div className={cn("flex flex-col", className)}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-fit items-center gap-1.5 rounded-md py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <GlobeIcon className="size-3.5" />
-        <span>
-          {sources.length} source{sources.length === 1 ? "" : "s"}
-        </span>
-        <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-      </button>
-      {open ? (
-        <ol className="mt-1.5 flex flex-col gap-1.5 border-l-2 border-border pl-3">
-          {sources.map((source, i) => (
-            <li key={`${source.url}-${i}`} className="truncate text-sm">
+    <Trace className={cn("flex flex-col", className)}>
+      <TraceCollapsible open={open} onOpenChange={setOpen}>
+        <TraceCollapsibleTrigger>
+          <TraceLine className="w-fit rounded-md py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <TraceIcon>
+              <GlobeIcon className="size-3.5" />
+            </TraceIcon>
+            <TraceTitle>
+              {sources.length} source{sources.length === 1 ? "" : "s"}
+            </TraceTitle>
+            <ChevronDownIcon
+              className={cn(
+                "size-3.5 transition-transform",
+                open && "rotate-180",
+              )}
+            />
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent>
+          <Trace>
+            {sources.map((source, i) => (
               <a
+                key={`${source.url}-${i}`}
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary hover:underline"
               >
-                {source.title || source.url}
+                <TraceLine>
+                  <TraceIcon>
+                    <GlobeIcon />
+                  </TraceIcon>
+                  <TraceTitle>
+                    {source.title ?? new URL(source.url).hostname}
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </TraceTitle>
+                  <TraceIcon>
+                    <ArrowUpRightIcon />
+                  </TraceIcon>
+                </TraceLine>
               </a>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-    </div>
+            ))}
+          </Trace>
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
   );
 }

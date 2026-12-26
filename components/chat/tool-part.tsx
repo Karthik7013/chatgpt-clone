@@ -61,7 +61,7 @@ export function ToolPart({
 
   return (
     <Tool defaultOpen={part.state === "output-error"} open={isLive ? true : undefined}>
-      <ToolHeader type={typeLabel} state={part.state} />
+      <ToolHeader type={typeLabel} state={part.state} streaming={isStreamingTarget} />
       <ToolContent>
         <ToolInput input={part.input} />
         <ToolOutput output={part.output} errorText={part.errorText} />
