@@ -10,6 +10,7 @@ import {
   Pin,
   PinOff,
   PlusIcon,
+  Settings2,
   Share2,
   SparklesIcon,
   Trash2Icon,
@@ -20,7 +21,6 @@ import type { ChatSummary } from "@/lib/chat-store";
 import { renameTitle } from "@/lib/chat-store";
 import { chatPath } from "@/lib/chat-url";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
   Dialog,
   DialogContent,
@@ -57,6 +57,7 @@ export function ChatSidebar({
   onDelete,
   onPin,
   onExport,
+  onOpenSettings,
   hasMore,
   isLoadingMore,
   loadMore,
@@ -70,6 +71,7 @@ export function ChatSidebar({
   onDelete: (id: string) => void;
   onPin: (id: string) => void;
   onExport: (id: string, title: string) => void;
+  onOpenSettings: () => void;
   hasMore: boolean;
   isLoadingMore: boolean;
   loadMore: () => void;
@@ -227,7 +229,16 @@ export function ChatSidebar({
             >
               Next.js · shadcn/ui · AI Elements · Vercel AI SDK
             </p>
-            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onOpenSettings}
+              aria-label="Open settings"
+              className="rounded-md"
+            >
+              <Settings2 className="size-4" />
+            </Button>
           </div>
         </SidebarFooter>
       )}

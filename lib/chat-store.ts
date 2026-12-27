@@ -89,6 +89,10 @@ export async function deleteChat(id: string): Promise<void> {
   });
 }
 
+export async function deleteAllChats(): Promise<void> {
+  await request<unknown>("/api/chats", { method: "DELETE" });
+}
+
 export async function loadMessages(id: string): Promise<UIMessage[]> {
   return request<UIMessage[]>(
     `/api/chats/${encodeURIComponent(id)}/messages`,

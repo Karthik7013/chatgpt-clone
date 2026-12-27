@@ -109,6 +109,12 @@ export async function deleteChat(id: string): Promise<void> {
   await db.collection<MessageDoc>("messages").deleteMany({ _id: id });
 }
 
+export async function deleteAllChats(): Promise<void> {
+  const db = await getDb();
+  await db.collection<ChatDoc>("chats").deleteMany({});
+  await db.collection<MessageDoc>("messages").deleteMany({});
+}
+
 export async function loadMessages(id: string): Promise<UIMessage[]> {
   const db = await getDb();
   const doc = await db

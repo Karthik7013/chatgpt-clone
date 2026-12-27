@@ -1,4 +1,4 @@
-import { createChat, listChats } from "@/lib/server/chat-repository";
+import { createChat, deleteAllChats, listChats } from "@/lib/server/chat-repository";
 import { apiError, apiOk } from "@/lib/api-response";
 
 export const runtime = "nodejs";
@@ -24,5 +24,14 @@ export async function POST() {
     return apiOk(await createChat(), 201);
   } catch (err) {
     return apiError("api/chats", "Failed to create chat.", 500, err);
+  }
+}
+
+export async function DELETE() {
+  try {
+    await deleteAllChats();
+    return apiOk({ ok: true });
+  } catch (err) {
+    return apiError("api/chats", "Failed to delete all chats.", 500, err);
   }
 }

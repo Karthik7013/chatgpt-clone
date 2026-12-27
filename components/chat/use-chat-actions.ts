@@ -5,6 +5,7 @@ import type { UIMessage } from "ai";
 
 import {
   createChat,
+  deleteAllChats,
   deleteChat,
   loadMessages,
   renameChat,
@@ -110,6 +111,23 @@ export function useChatActions({
     }
   }
 
+  async function deleteAllChatsAction() {
+    try {
+      await deleteAllChats();
+
+      setChats([]);
+      setActiveChatId(null);
+
+      const chat = await createChat();
+      setChats([chat]);
+      setActiveChatId(chat.id);
+      writeChatUrl(chat.id, "replace");
+    } catch (err) {
+      console.error("Failed to delete all chats:", err);
+      setStorageError(CHAT_ERROR.remove);
+    }
+  }
+
   function sanitizeFileName(title: string) {
     return title.replace(/[\\/:*?"<>|]+/g, "").trim() || "chat";
   }
@@ -182,6 +200,7 @@ function messagesToMarkdown(title: string, messages: UIMessage[]) {
     selectChat,
     renameChatById,
     deleteChatById,
+    deleteAllChats: deleteAllChatsAction,
     exportChatById,
     nameFromFirstMessage,
   };

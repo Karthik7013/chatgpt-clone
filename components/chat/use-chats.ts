@@ -43,6 +43,7 @@ export function useChats(initialChatId?: string) {
     selectChat,
     renameChatById,
     deleteChatById,
+    deleteAllChats,
     exportChatById,
     nameFromFirstMessage,
   } = useChatActions({
@@ -77,6 +78,7 @@ export function useChats(initialChatId?: string) {
     selectChat,
     renameChatById,
     deleteChatById,
+    deleteAllChats,
     exportChatById,
     pinnedIds,
     togglePin,

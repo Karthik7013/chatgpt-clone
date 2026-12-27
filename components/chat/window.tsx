@@ -77,7 +77,16 @@ function ChatSession({
   loadFailed: boolean;
 }) {
   const [input, setInput] = React.useState("");
-  const [model, setModel] = React.useState(DEFAULT_MODEL_ID);
+  const [model, setModel] = React.useState(() => {
+    if (typeof window === "undefined") return DEFAULT_MODEL_ID;
+    try {
+      const stored = window.localStorage.getItem("settings.defaultModel");
+      if (stored) return stored;
+    } catch {
+      // ignore
+    }
+    return DEFAULT_MODEL_ID;
+  });
   const [webSearchEnabled, setWebSearchEnabled] = React.useState(true);
   const hasNotifiedFirstMessage = React.useRef(initialMessages.length > 0);
   const hasGeneratedTitle = React.useRef(initialMessages.length > 0);
