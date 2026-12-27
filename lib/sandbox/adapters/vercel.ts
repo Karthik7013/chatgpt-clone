@@ -132,9 +132,13 @@ export class VercelSandbox implements SandboxProvider {
     this.sandbox = null;
     if (!sb) return;
     try {
-      await sb.stop();
+      // Use delete() instead of stop() so no snapshot is taken on teardown
+      // and orphaned snapshots are cleaned up. stop() would create a snapshot
+      // (or leave one behind), which counts against the Hobby plan's snapshot
+      // storage quota and causes "Snapshots Storage" 402 errors.
+      await sb.delete({ deleteOrphanSnapshots: true });
     } catch {
-      // Already stopped or gone; nothing to clean up.
+      // Already deleted or gone; nothing to clean up.
     }
   }
 }
