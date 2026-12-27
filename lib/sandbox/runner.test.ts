@@ -19,6 +19,7 @@ function createFakeProvider() {
     },
     readFile: async () => null,
     listFiles: async () => [] as string[],
+    exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
     destroy: async () => {},
   };
 

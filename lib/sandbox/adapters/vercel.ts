@@ -127,6 +127,26 @@ export class VercelSandbox implements SandboxProvider {
     }
   }
 
+  async exec(
+    command: string,
+    args?: string[],
+    timeoutMs?: number,
+  ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
+    const sb = await this.ensureSandbox();
+    try {
+      const finished = await sb.runCommand(command, args, {
+        timeoutMs: timeoutMs ?? this.config.maxTimeoutMs,
+      });
+      return {
+        stdout: await finished.stdout(),
+        stderr: await finished.stderr(),
+        exitCode: finished.exitCode,
+      };
+    } catch (error) {
+      throw classifyError(error);
+    }
+  }
+
   async destroy(): Promise<void> {
     const sb = this.sandbox;
     this.sandbox = null;

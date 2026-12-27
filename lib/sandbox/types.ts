@@ -31,6 +31,7 @@ export interface SandboxProvider {
   writeFile(path: string, content: string | Buffer): Promise<void>;
   readFile(path: string): Promise<Buffer | null>;
   listFiles(dir?: string): Promise<string[]>;
+  exec(command: string, args?: string[], timeoutMs?: number): Promise<{ stdout: string; stderr: string; exitCode: number }>;
   destroy(): Promise<void>;
 }
 

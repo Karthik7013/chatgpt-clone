@@ -11,6 +11,7 @@ import {
   FileImage,
   Loader2,
   Terminal,
+  TerminalIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -47,8 +48,8 @@ type RunCodeOutput = {
 
 function CodeBlockSnippet({ code }: { code: string }) {
   return (
-    <CodeBlock size="sm">
-      <CodeBlockContent wrap className="max-h-64 bg-surface">{code}</CodeBlockContent>
+    <CodeBlock className="border rounded-md p-0" size="sm">
+      <CodeBlockContent wrap className="max-h-64 bg-background">{code}</CodeBlockContent>
     </CodeBlock>
   );
 }
@@ -155,7 +156,7 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
         </div>
 
         <TraceCollapsibleContent className="bg-sidebar p-2 border-border">
-          <div className="bg-surface space-y-3 rounded-md border-border px-3.5 py-3">
+          <div className="bg-background space-y-3 rounded-md border border-border px-3.5 py-3">
             {code && <CodeBlockSnippet code={code} />}
 
             {isRunning && (
@@ -247,27 +248,9 @@ export function RunCodeCard({ state, input, output, errorText }: ToolCardProps) 
                 )}
 
                 {stdout && (
-                  <div className="overflow-hidden rounded-lg border border-border">
-                    <TraceLine>
-                      <TraceTitle>stdout</TraceTitle>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-6"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(stdout);
-                            setStdoutCopied(true);
-                            setTimeout(() => setStdoutCopied(false), 1500);
-                          } catch {
-                            // ignore
-                          }
-                        }}
-                        aria-label="Copy stdout"
-                      >
-                        {stdoutCopied ? <Check className="size-3" /> : <Copy className="size-3" />}
-                      </Button>
+                  <div className="overflow-hidden rounded-md border border-border bg-sidebar">
+                    <TraceLine className="px-3 py-3">
+                      <TraceTitle><TerminalIcon size={12} /></TraceTitle>
                     </TraceLine>
                     <ScrollArea className="max-h-64">
                       <pre className="whitespace-pre-wrap break-all p-3 text-xs leading-5 text-foreground/90">

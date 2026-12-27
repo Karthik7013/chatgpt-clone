@@ -55,6 +55,31 @@ const EXT_RE = new RegExp(
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const MISSING_MODULE_PY = /(?:ModuleNotFoundError|ImportError):\s*No\s+module\s+named\s+['"]([^'"]+)['"]/;
+const MISSING_MODULE_NODE = /Cannot\s+find\s+module\s+['"]([^'"]+)['"]/;
+
+function detectMissingModule(stderr: string, language: SandboxLanguage): string | null {
+  const match = stderr.match(language === "python" ? MISSING_MODULE_PY : MISSING_MODULE_NODE);
+  if (!match) return null;
+  const name = match[1];
+  // Skip relative/absolute paths, they aren't installable packages.
+  if (name.startsWith(".") || name.startsWith("/") || name.startsWith("\\")) return null;
+  return name;
+}
+
+async function installPackage(
+  provider: SandboxProvider,
+  language: SandboxLanguage,
+  packageName: string,
+  timeoutMs: number,
+): Promise<void> {
+  if (language === "python") {
+    await provider.exec("pip", ["install", "-q", packageName], timeoutMs);
+  } else {
+    await provider.exec("npm", ["install", "-q", packageName], timeoutMs);
+  }
+}
+
 function backoff(attempt: number): number {
   const base = 500 * 2 ** attempt;
   const jitter = Math.random() * 250;
@@ -129,9 +154,35 @@ export async function runWithVercel(options: RunOptions): Promise<SandboxRunResu
       const result = await provider.run(options.code, options.language, timeoutMs);
 
       if (!result.success) {
-        // Runtime error (user code crashed): surface stderr, do not retry or
-        // count toward the circuit. Files are still collected so partial
-        // output isn't lost.
+        // Runtime error (user code crashed). If it's a missing module error,
+        // auto-install the package once and re-run.
+        const missingModule =
+          result.stderr &&
+          detectMissingModule(result.stderr, options.language);
+        if (missingModule) {
+          try {
+            await installPackage(
+              provider!,
+              options.language,
+              missingModule,
+              timeoutMs,
+            );
+            const retry = await provider.run(
+              options.code,
+              options.language,
+              timeoutMs,
+            );
+            await collectFiles(provider, config, retry);
+            retry.stdout = truncate(retry.stdout, config.maxStdoutChars);
+            retry.stderr = truncate(retry.stderr, config.maxStderrChars);
+            sandboxCircuit.recordSuccess();
+            lastResult = retry;
+            return retry;
+          } catch {
+            // Install or re-run failed; fall through to surface original error.
+          }
+        }
+
         await collectFiles(provider, config, result);
         lastResult = result;
         return result;
