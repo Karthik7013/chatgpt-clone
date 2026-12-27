@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   Bell,
+  Loader2,
   Monitor,
   Moon,
   Sun,
@@ -304,6 +305,22 @@ export function DeleteAllDialog({
   onOpenChange: (open: boolean) => void;
   onDeleteAll: () => Promise<void>;
 }) {
+  const [isDeleting, setIsDeleting] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await onDeleteAll();
+      onOpenChange(false);
+    } catch {
+      setDeleteError("Could not delete all chats.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
@@ -314,24 +331,45 @@ export function DeleteAllDialog({
             This cannot be undone.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={async () => {
-              onOpenChange(false);
-              try {
-                await onDeleteAll();
-              } catch {
-                // errors surfaced by use-chats / chat-store
-              }
-            }}
-          >
-            Delete everything
-          </Button>
-        </DialogFooter>
+        {deleteError ? (
+          <DialogContent className="sm:max-w-sm p-0">
+            <DialogHeader>
+              <DialogTitle>Delete failed</DialogTitle>
+              <DialogDescription>{deleteError}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDeleteError(null)}>
+                Try again
+              </Button>
+              <Button variant="destructive" onClick={() => onOpenChange(false)}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        ) : (
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="size-4 shrink-0 animate-spin" />
+                  Deleting…
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4 shrink-0" />
+                  Delete everything
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
