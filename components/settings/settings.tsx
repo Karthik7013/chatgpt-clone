@@ -49,20 +49,24 @@ function Row({
   label,
   description,
   children,
+  controlClassName,
 }: {
   label: string;
   description?: string;
   children: React.ReactNode;
+  controlClassName?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b py-4 first:border-t-0 last:border-b-0">
+    <div className="flex flex-col gap-2 border-b py-4 first:border-t-0 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-medium">{label}</span>
         {description && (
           <span className="text-sm text-muted-foreground">{description}</span>
         )}
       </div>
-      <div className="w-full shrink-0 lg:w-80">{children}</div>
+      <div className={controlClassName ?? "w-full shrink-0 sm:w-64 lg:w-80"}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -82,7 +86,7 @@ export function Settings({
       {/* Full width: nav rail left, content right */}
       <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-6">
         {/* Left section navigation */}
-        <nav className="flex flex-col gap-1 hidden lg:flex sticky top-24">
+        <nav className="flex hidden flex-col gap-1 lg:flex sticky top-24">
           {SECTIONS.map((section) => {
             const active = activeSection === section.id;
             const Icon = section.icon;
@@ -107,16 +111,33 @@ export function Settings({
 
         {/* Mobile section selector */}
         <div className="lg:hidden">
-          <Input
-            type="text"
-            readOnly
-            value={SECTIONS.find((s) => s.id === activeSection)?.label ?? ""}
-            className="mb-4"
-          />
+          <div className="mb-4 flex flex-wrap gap-2">
+            {SECTIONS.map((section) => {
+              const active = activeSection === section.id;
+              const Icon = section.icon;
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => setActiveSection(section.id)}
+                  aria-pressed={active}
+                  className={`
+                    inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors
+                    ${active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-foreground border-border hover:bg-accent"}
+                  `}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  {section.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Main content */}
-        <main className="flex flex-col gap-6 overflow-y-auto overflow-x-hidden h-[600px]">
+        <main className="flex flex-col gap-6 overflow-y-auto overflow-x-hidden h-150">
           {activeSection === "profile" && <ProfileSection />}
           {activeSection === "appearance" && (
             <AppearanceSection theme={theme} setTheme={setTheme} />
@@ -148,7 +169,7 @@ function ProfileSection() {
           leave on conversations.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      <CardContent className="grid gap-4">
         <Row label="Full name" description="Your public display name.">
           <Input placeholder="Your name" />
         </Row>
@@ -195,8 +216,9 @@ function AppearanceSection({
         <Row
           label="Color mode"
           description="System follows the setting on your device."
+          controlClassName="w-full sm:flex-1"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {["light", "dark", "system"].map((value) => (
               <button
                 key={value}

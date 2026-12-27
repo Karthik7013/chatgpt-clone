@@ -122,7 +122,7 @@ export function ChatApp({ initialChatId }: { initialChatId?: string } = {}) {
       </SidebarProvider>
 
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <DialogContent className="sm:max-w-[640px]">
+        <DialogContent className="w-full max-w-4xl">
           <DialogHeader>
             <DialogTitle>Settings</DialogTitle>
             <DialogDescription>
