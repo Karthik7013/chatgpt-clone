@@ -116,7 +116,10 @@ async function stageInputFile(provider: SandboxProvider, fileUrl: string): Promi
 }
 
 async function downloadFile(url: string): Promise<Buffer> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(60_000),
+    redirect: "error",
+  });
   if (!response.ok) {
     throw new Error(`Failed to download file: ${response.status} ${response.statusText}`);
   }

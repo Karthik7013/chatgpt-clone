@@ -75,13 +75,47 @@ function assertTrustedFileUrl(rawUrl: string): URL {
   } catch {
     throw new Error("This attachment does not have a valid download URL.");
   }
-  if (
-    url.protocol !== "https:" ||
-    url.origin !== UPLOAD_ORIGIN ||
-    url.username ||
-    url.password
-  ) {
-    throw new Error("This attachment URL is not from the configured upload service.");
+  if (url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("This attachment URL is not a trusted HTTPS URL.");
+  }
+
+  const allowedBases = [new URL(`${UPLOAD_ORIGIN}/`)];
+  for (const configuredBase of [
+    process.env.UPLOAD_PUBLIC_URL,
+    process.env.R2_PUBLIC_URL,
+  ]) {
+    if (!configuredBase?.trim()) continue;
+    let base: URL;
+    try {
+      base = new URL(configuredBase);
+    } catch {
+      throw new Error("The configured attachment public URL is invalid.");
+    }
+    if (
+      base.protocol !== "https:" ||
+      base.username ||
+      base.password ||
+      base.search ||
+      base.hash
+    ) {
+      throw new Error("The configured attachment public URL must use HTTPS.");
+    }
+    allowedBases.push(base);
+  }
+
+  const trusted = allowedBases.some((base) => {
+    const pathPrefix = base.pathname.replace(/\/+$/, "");
+    return (
+      url.origin === base.origin &&
+      (!pathPrefix ||
+        url.pathname === pathPrefix ||
+        url.pathname.startsWith(`${pathPrefix}/`))
+    );
+  });
+  if (!trusted) {
+    throw new Error(
+      "This attachment URL is not from the configured upload or public storage service.",
+    );
   }
   return url;
 }
