@@ -34,15 +34,23 @@ browser                     server
    |                          |
    |-- POST /api/chat -------->|
    |                          | readChatRequest      validate the body
-   |                          | attachFileContents   inline small text files
-   |                          | loadTools            build the tool set
+   |                          | createAttachmentContext  replace URLs with IDs
+   |                          | loadTools            build request tools
    |                          | streamText            run the model
+   |<-- read-file tool calls --|  fetch text or extract binary on demand
    |<-- UI message stream -----|
    | render parts as they arrive
 ```
 
 `app/api/chat/route.ts` is deliberately short and reads top to bottom. Each step above
 is its own module under `lib/`.
+
+Attachments are not parsed before the model runs. The model receives an attachment
+ID and filename, then calls `read-file` for bounded 6,000-character chunks. Text
+files are fetched directly; binary formats use the existing server-side sandbox
+extractor. PDF pages, spreadsheet worksheets, and presentation slides stay
+separate when available; other formats are returned as text chunks. File URLs
+stay server-side and are resolved only from the current chat request.
 
 ## Layout
 
@@ -52,6 +60,7 @@ is its own module under `lib/`.
 | `app/api/chats/**` | CRUD for chats and their messages. |
 | `lib/providers/` | Provider configs and the model factory. |
 | `lib/tools/tool-registry.ts` | Tool metadata, implementations, and loading. Server-only. |
+| `lib/tools/read-file.ts` | Request-scoped attachment lookup and paginated file reads. Server-only. |
 | `lib/server/chat-repository.ts` | Server-only MongoDB persistence for chats. |
 | `lib/chat-store.ts` | Client-side calls to the chats API. |
 | `lib/mongodb.ts` | Connection and collection helpers. |
@@ -80,12 +89,13 @@ is its own module under `lib/`.
 
 ## Tools
 
-A tool is added in two places. The registry is the switchboard.
+A tool is added in the registry and optionally gets a UI card.
 
-1. **Implement and register it** — add the `tool({...})` and one entry in
-   `TOOLS` in `lib/tools/tool-registry.ts`.
-2. **Optionally give it a card** — add `components/tool-cards/<name>-card.tsx` and one
-   line to `TOOL_CARDS` in `components/tool-cards/registry.tsx`.
+1. **Implement and register it** — add the `tool({...})` to the server-side
+   registry in `lib/tools/tool-registry.ts`. Request-scoped tools such as
+   `read-file` are built when tools are loaded.
+2. **Optionally give it a card** — add `components/tool-cards/<name>-card.tsx`
+   and register it for the chat tool renderer.
 
 A tool with no card still works: the UI falls back to a generic collapsible block that
 shows its input and output.
