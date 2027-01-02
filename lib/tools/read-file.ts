@@ -160,7 +160,7 @@ async function extractBinary(
     fileUrl: url.href,
   });
   if (!result.success) {
-    throw new Error(result.stderr?.trim() || result.error || "File extraction failed.");
+    throw new Error(result.error || "The sandbox could not extract text from this file.");
   }
 
   const extractedFile = result.files?.find(
@@ -324,7 +324,21 @@ export function createReadFileTool(
       }),
     ),
     async execute({ attachmentId, section, offset }) {
-      return readAttachmentChunk(attachmentId, section ?? 1, offset ?? 0);
+      try {
+        return {
+          success: true as const,
+          ...await readAttachmentChunk(attachmentId, section ?? 1, offset ?? 0),
+        };
+      } catch (error) {
+        console.error("[read-file] Unable to read attachment:", error);
+        return {
+          success: false as const,
+          error:
+            error instanceof Error
+              ? error.message
+              : "The attached file could not be read.",
+        };
+      }
     },
   });
 }

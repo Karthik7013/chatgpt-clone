@@ -8,6 +8,7 @@ vi.mock("@/lib/sandbox/runner", () => ({ runWithVercel }));
 import {
   createAttachmentContext,
   createAttachmentReader,
+  createReadFileTool,
   READ_FILE_CHUNK_CHARS,
   type AttachmentReference,
 } from "./read-file";
@@ -168,5 +169,27 @@ describe("createAttachmentReader", () => {
     );
     expect(fetch).not.toHaveBeenCalled();
     expect(runWithVercel).not.toHaveBeenCalled();
+  });
+
+  it("returns an explicit safe error instead of throwing a masked tool exception", async () => {
+    const readTool = createReadFileTool(
+      new Map([
+        [
+          "attachment-1",
+          attachment({ url: "https://example.com/secret.txt" }),
+        ],
+      ]),
+    );
+
+    const result = await readTool.execute(
+      { attachmentId: "attachment-1" },
+      { toolCallId: "call-1", messages: [], context: {} },
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error:
+        'Could not read "notes.txt": This attachment URL is not from the configured upload service.',
+    });
   });
 });
