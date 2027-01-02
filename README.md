@@ -25,6 +25,10 @@ You need at least one provider key (OpenRouter, Kilo Gateway or NVIDIA NIM — s
 `.env.example`) and a MongoDB connection string. Without a key the app still loads and
 the model list is empty; without MongoDB, chats cannot be saved.
 
+For attachment reading, set `UPLOAD_PUBLIC_URL` to the HTTPS public base URL returned
+by the upload worker if it differs from `R2_PUBLIC_URL`. The reader only downloads
+files from the upload worker or these explicitly configured public storage URLs.
+
 Requires Node 22 or newer (`ai@7` declares `>=22`).
 
 ## How a message flows

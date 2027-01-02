@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 
 import type { ToolCardProps } from "@/components/tool-cards/types";
 
-export function ReadFileCard({ state, errorText }: ToolCardProps) {
+export function ReadFileCard({ state, errorText, output }: ToolCardProps) {
   if (state === "input-streaming" || state === "input-available") {
     return (
       <div
@@ -22,6 +22,22 @@ export function ReadFileCard({ state, errorText }: ToolCardProps) {
     return (
       <p role="status" className="text-sm text-danger">
         Couldn&apos;t read the attached file{errorText ? `: ${errorText}` : "."}
+      </p>
+    );
+  }
+
+  if (
+    state === "output-available" &&
+    typeof output === "object" &&
+    output !== null &&
+    "success" in output &&
+    output.success === false &&
+    "error" in output &&
+    typeof output.error === "string"
+  ) {
+    return (
+      <p role="status" className="text-sm text-danger">
+        {output.error}
       </p>
     );
   }

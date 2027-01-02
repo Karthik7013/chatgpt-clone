@@ -8,6 +8,7 @@ vi.mock("@/lib/sandbox/runner", () => ({ runWithVercel }));
 import {
   createAttachmentContext,
   createAttachmentReader,
+  createReadFileTool,
   READ_FILE_CHUNK_CHARS,
   type AttachmentReference,
 } from "./read-file";
@@ -26,10 +27,13 @@ function attachment(
 
 beforeEach(() => {
   runWithVercel.mockReset();
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("createAttachmentContext", () => {
@@ -164,9 +168,53 @@ describe("createAttachmentReader", () => {
     );
 
     await expect(read("attachment-1")).rejects.toThrow(
-      "not from the configured upload service",
+      "not from the configured upload or public storage service",
     );
     expect(fetch).not.toHaveBeenCalled();
     expect(runWithVercel).not.toHaveBeenCalled();
+  });
+
+  it("allows URLs under the configured R2 public URL", async () => {
+    const r2Origin = "https://pub-01692b18035c42a2b8cea94484268982.r2.dev";
+    vi.stubEnv("R2_PUBLIC_URL", r2Origin);
+    const fetch = vi.fn().mockResolvedValue(new Response("file contents"));
+    vi.stubGlobal("fetch", fetch);
+    const read = createAttachmentReader(
+      new Map([
+        [
+          "attachment-1",
+          attachment({ url: `${r2Origin}/1798875027822-document.md` }),
+        ],
+      ]),
+    );
+
+    await expect(read("attachment-1")).resolves.toMatchObject({
+      content: "file contents",
+      hasMore: false,
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][1]).toMatchObject({ redirect: "error" });
+  });
+
+  it("returns an explicit safe error instead of throwing a masked tool exception", async () => {
+    const readTool = createReadFileTool(
+      new Map([
+        [
+          "attachment-1",
+          attachment({ url: "https://example.com/secret.txt" }),
+        ],
+      ]),
+    );
+
+    const result = await readTool.execute(
+      { attachmentId: "attachment-1" },
+      { toolCallId: "call-1", messages: [], context: {} },
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error:
+        'Could not read "notes.txt": This attachment URL is not from the configured upload or public storage service.',
+    });
   });
 });
