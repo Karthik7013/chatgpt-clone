@@ -1,4 +1,5 @@
 const WORKER_URL = "https://ia-upload.karthiktumala143.workers.dev/";
+export const UPLOAD_ORIGIN = new URL(WORKER_URL).origin;
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 function getMediaType(file: File): string {

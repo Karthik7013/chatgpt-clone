@@ -29,6 +29,9 @@ describe("buildExtractionScript", () => {
     expect(script).toContain(EXTRACTED_FILE_PATH);
     expect(script).toContain("pypdf");
     expect(script).toContain("pillow");
+    expect(script).toContain("[Page {index + 1}]");
+    expect(script).toContain("[Worksheet");
+    expect(script).toContain("[Slide");
   });
 
   describe.skipIf(!hasPython)("extraction script syntax", () => {

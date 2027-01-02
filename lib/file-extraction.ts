@@ -238,8 +238,9 @@ def extract_pdf(data):
         try:
             import pdfplumber as pl
 
-            text = "\n".join(
-                (page.extract_text() or "") for page in pl.open(io.BytesIO(data)).pages
+            text = "\f".join(
+                f"[Page {index + 1}]\n{page.extract_text() or ''}"
+                for index, page in enumerate(pl.open(io.BytesIO(data)).pages)
             )
             if text.strip():
                 return text
@@ -250,9 +251,9 @@ def extract_pdf(data):
         try:
             from pypdf import PdfReader
 
-            text = "\n".join(
-                (page.extract_text() or "")
-                for page in PdfReader(io.BytesIO(data)).pages
+            text = "\f".join(
+                f"[Page {index + 1}]\n{page.extract_text() or ''}"
+                for index, page in enumerate(PdfReader(io.BytesIO(data)).pages)
             )
             if text.strip():
                 return text
@@ -263,9 +264,9 @@ def extract_pdf(data):
         try:
             from PyPDF2 import PdfReader
 
-            text = "\n".join(
-                (page.extract_text() or "")
-                for page in PdfReader(io.BytesIO(data)).pages
+            text = "\f".join(
+                f"[Page {index + 1}]\n{page.extract_text() or ''}"
+                for index, page in enumerate(PdfReader(io.BytesIO(data)).pages)
             )
             if text.strip():
                 return text
@@ -341,18 +342,29 @@ def extract_odt(data):
 
 
 def extract_pptx(data):
-    return extract_zip_xml(
-        data,
-        lambda names: [
-            name
-            for name in names
-            if name.endswith(".xml")
-            and (
-                name.startswith("ppt/slides/slide")
-                or name.startswith("ppt/notesSlides/notesSlide")
+    sections = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            names = sorted(
+                name
+                for name in archive.namelist()
+                if name.endswith(".xml")
+                and (
+                    name.startswith("ppt/slides/slide")
+                    or name.startswith("ppt/notesSlides/notesSlide")
+                )
             )
-        ],
-    )
+            for name in names:
+                try:
+                    sections.append(
+                        f"[Slide {os.path.basename(name)}]\n"
+                        + xml_to_text(archive.read(name))
+                    )
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    return "\f".join(sections)
 
 
 def extract_xlsx(data):
@@ -369,31 +381,40 @@ def extract_xlsx(data):
                             re.findall(r"<t[^>]*>(.*?)</t>", item, re.S)
                         )
                     )
-            lines = []
-            for name in archive.namelist():
+            sheets = []
+            names = sorted(archive.namelist())
+            for name in names:
                 if not (
                     name.startswith("xl/worksheets/sheet")
                     and name.endswith(".xml")
                 ):
                     continue
                 root = archive.read(name).decode("utf-8", errors="replace")
-                for cell in re.findall(r"<c[ >].*?</c>", root, re.S):
-                    kind = re.search(r't="([^"]+)"', cell)
-                    value = re.search(r"<v>(.*?)</v>", cell, re.S)
-                    inline = re.search(
-                        r"<is>.*?<t[^>]*>(.*?)</t>", cell, re.S
-                    )
-                    if kind and kind.group(1) == "s" and value:
-                        index = int(value.group(1))
-                        lines.append(
-                            shared[index] if index < len(shared) else ""
+                rows = re.findall(r"<row\b[^>]*>.*?</row>", root, re.S)
+                row_text = []
+                for row in rows:
+                    cells = []
+                    for cell in re.findall(r"<c[ >].*?</c>", row, re.S):
+                        kind = re.search(r't="([^"]+)"', cell)
+                        value = re.search(r"<v>(.*?)</v>", cell, re.S)
+                        inline = re.search(
+                            r"<is>.*?<t[^>]*>(.*?)</t>", cell, re.S
                         )
-                    elif inline:
-                        lines.append(inline.group(1))
-                    elif value:
-                        lines.append(value.group(1))
-                lines.append("")
-            return "\n".join(lines)
+                        if kind and kind.group(1) == "s" and value:
+                            index = int(value.group(1))
+                            cells.append(
+                                shared[index] if index < len(shared) else ""
+                            )
+                        elif inline:
+                            cells.append(inline.group(1))
+                        elif value:
+                            cells.append(value.group(1))
+                    row_text.append(" | ".join(cells))
+                sheets.append(
+                    f"[Worksheet {os.path.basename(name)}]\n"
+                    + "\n".join(row_text)
+                )
+            return "\f".join(sheets)
     except Exception:
         return ""
 

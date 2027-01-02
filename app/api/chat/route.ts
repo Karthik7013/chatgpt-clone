@@ -14,9 +14,8 @@ import { loadTools } from "@/lib/tools/tool-registry";
 import { MAX_STEPS, SYSTEM_PROMPT } from "@/lib/tools/system-prompt";
 import { readChatRequest } from "@/lib/tools/read-chat-request";
 import {
-  attachFileContents,
-  withoutFileParts,
-} from "@/lib/tools/attach-file-contents";
+  createAttachmentContext,
+} from "@/lib/tools/read-file";
 
 // Tool calls and reasoning can take a while, so allow a long stream.
 export const maxDuration = 60;
@@ -31,14 +30,12 @@ export async function POST(req: Request) {
   // A bad model id or missing API key is the client's fault, not ours.
   let result: ReturnType<typeof streamText>;
   try {
-    const messagesWithFiles = await attachFileContents(
-      messages,
-      new URL(req.url).origin,
-    );
+    const { messages: messagesWithAttachments, attachments } =
+      createAttachmentContext(messages);
     const modelMessages = await convertToModelMessages(
-      withoutFileParts(messagesWithFiles),
+      messagesWithAttachments,
     );
-    const { tools } = loadTools(!!webSearchEnabled);
+    const { tools } = loadTools(!!webSearchEnabled, attachments);
 
     result = streamText({
       model: createModel(selectedModel),

@@ -7,10 +7,15 @@ import {
   fetchPageContent,
 } from "@/lib/tools/html-to-text";
 import { runCodeTool } from "@/lib/tools/run-code";
+import {
+  createReadFileTool,
+  type AttachmentReference,
+} from "@/lib/tools/read-file";
 
 /**
- * Server-only unified tool registry: metadata, AI SDK implementations, and
- * loading helpers in one place. Imported only from API routes (via
+ * Server-only tool registry: metadata, AI SDK implementations, and loading
+ * helpers in one place. Request-scoped tools are created by loadTools.
+ * Imported only from API routes (via
  * `@/lib/tools/tool-registry`), never from client components.
  *
  * Client tool cards key off `name` independently
@@ -178,10 +183,8 @@ export const webFetchTool = tool({  description:
 });
 
 /**
- * Every tool the model may call: metadata for the UI plus the AI SDK
- * implementation, in one list. To add a tool, append one entry here and,
- * optionally, a card in `components/tool-cards/registry.tsx` (a tool with
- * no card falls back to the generic renderer).
+ * Always-available tools, including metadata for the UI and AI SDK
+ * implementations. Request-scoped tools are registered in loadTools.
  */
 const TOOLS: { name: string; label: string; tool: ToolSet[string] }[] = [
   { name: "get-time", label: "Time", tool: getTimeTool },
@@ -194,14 +197,20 @@ const TOOLS: { name: string; label: string; tool: ToolSet[string] }[] = [
 export type ToolMeta = { name: string; label: string };
 
 export function enabledTools(): ToolMeta[] {
-  return TOOLS.map(({ name, label }) => ({ name, label }));
+  return [
+    ...TOOLS.map(({ name, label }) => ({ name, label })),
+    { name: "read-file", label: "Read File" },
+  ];
 }
 
 /**
  * Builds the tool set for one request. `webSearchEnabled` comes from the
  * client's composer toggle and gates both web tools.
  */
-export function loadTools(webSearchEnabled = true): { tools: ToolSet } {
+export function loadTools(
+  webSearchEnabled = true,
+  attachments: ReadonlyMap<string, AttachmentReference> = new Map(),
+): { tools: ToolSet } {
   const tools: ToolSet = {};
 
   for (const { name, tool } of TOOLS) {
@@ -209,6 +218,10 @@ export function loadTools(webSearchEnabled = true): { tools: ToolSet } {
       continue;
     }
     tools[name] = tool;
+  }
+
+  if (attachments.size > 0) {
+    tools["read-file"] = createReadFileTool(attachments);
   }
 
   return { tools };
